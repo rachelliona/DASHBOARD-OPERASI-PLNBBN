@@ -7,10 +7,10 @@ export type AisStatic = { n: string; cs?: string; imo?: number; tp?: number; len
 export type AisTarget = {
   key: string; armada: string; unit: string; jenis: string; si: string; pltu: string; stage: string | null; status: string; mitra: string; transport: string; jetty: string
   etaRakor: number | null; laycan: string; sumber: 'shipment' | 'si'
-  mmsi: number | null; cocok: 'manual' | 'otomatis' | null; namaAis?: string; kandidat?: { mmsi: number; n: string; skor: number }[]
+  mmsi: number | null; cocok: 'manual' | 'otomatis' | 'datalastic' | null; namaAis?: string; kandidat?: { mmsi: number; n: string; skor: number }[]
   pos?: AisPos | null; st?: AisStatic | null; jejak?: [number, number, number, number | null][] // [t, lat, lon, sog]
 }
-export type AisData = { at: number; mulai: number; durasi: number; pesan: number; kapalTerlihat: number; targets: AisTarget[]; catatan?: string }
+export type AisData = { at: number; mulai: number; durasi: number; pesan: number; kapalTerlihat: number; targets: AisTarget[]; catatan?: string; sumber?: string }
 
 /** Awalan jenis kapal di nama armada. */
 const PREFIX = /^(?:T\.?\s*B\.?|T\/B|TB|TK|TUG|M\.?\s*V\.?|M\/V|MV|K\.?\s*M\.?|KM|B\.?\s*G\.?|B\/G|BG|BARGE|SPOB|LCT|MT|M\.?T\.?)[\s.:-]+/i

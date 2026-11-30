@@ -28,6 +28,9 @@ jobs:
       - name: Kumpulkan posisi kapal
         env:
           AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
+          DATALASTIC_API_KEY: ${{ secrets.DATALASTIC_API_KEY }}
+          DL_HARIAN: '600'
+          DL_JAM: '6'
           AIS_DETIK: '840'
         run: npx tsx scripts/ais.ts ais-out
       - name: Simpan ke cabang ais (tanpa riwayat, supaya repo tidak membengkak)
