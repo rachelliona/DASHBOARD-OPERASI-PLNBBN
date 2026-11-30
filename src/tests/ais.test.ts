@@ -31,3 +31,13 @@ describe('AIS: posisi', () => {
     expect(j.length).toBe(2); expect(lamaDiam({ jejak: [[now, 0, 0, 0], [now + 4 * 36e5, 0, 0, 0.1]] } as any)).toBe(4)
   })
 })
+describe('AIS: pencocokan lebih pintar', () => {
+  it('tahun & angka romawi', () => { expect(kunciNama('TB Nusa VII 2022')).toBe('NUSA7'); expect(kunciNama('TB Lintas Samudera XXX')).toBe('LINTASSAMUDERA30'); expect(kunciNama('TB. AH 98 2022')).toBe('AH98'); expect(kunciNama('KM.LINTANG SAMUDERA')).toBe('LINTANGSAMUDERA') })
+  it('kandidat sangat mirip & nomor sama -> otomatis', () => {
+    const reg = { 525010: { n: 'BOMAS POTENZA 1', t: 0 }, 525011: { n: 'LINTAS SAMUDRA 30', t: 0 } }
+    expect(cocokkan('TB Lintas Samudera XXX', reg)).toMatchObject({ mmsi: 525011, cocok: 'otomatis' })
+  })
+})
+describe('AIS: nomor lambung mirip tahun tidak dibuang', () => {
+  it('SRIKANDI BARUNA 2003 != 2001', () => { expect(kunciNama('TB Srikandi Baruna 2003')).toBe('SRIKANDIBARUNA2003'); expect(cocokkan('TB Srikandi Baruna 2003', { 1: { n: 'SRIKANDI BARUNA 2001', t: 0 } }).mmsi).toBeNull() })
+})

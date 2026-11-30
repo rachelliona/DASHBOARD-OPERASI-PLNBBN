@@ -16,11 +16,16 @@ export type AisData = { at: number; mulai: number; durasi: number; pesan: number
 const PREFIX = /^(?:T\.?\s*B\.?|T\/B|TB|TK|TUG|M\.?\s*V\.?|M\/V|MV|K\.?\s*M\.?|KM|B\.?\s*G\.?|B\/G|BG|BARGE|SPOB|LCT|MT|M\.?T\.?)[\s.:-]+/i
 export const jenisDari = (u: string) => { const s = u.trim().toUpperCase(); if (/^(T\.?\s*B|T\/B|TB|TK|TUG)\b/.test(s)) return 'TB'; if (/^(B\.?\s*G|B\/G|BG|BARGE)\b/.test(s)) return 'BG'; if (/^(M\.?\s*V|M\/V|MV)\b/.test(s)) return 'MV'; if (/^(K\.?\s*M|KM)\b/.test(s)) return 'KM'; if (/^(SPOB|LCT|MT)\b/.test(s)) return s.split(/\W/)[0]; return '' }
 /** Kunci nama untuk dicocokkan: tanpa awalan, angka tanpa nol depan, hanya huruf+angka. "TB. Hasnur 09" -> "HASNUR9" */
+const ROMAWI = /^(X{0,3})(IX|IV|V?I{0,3})$/
+const romawi = (r: string) => { const v: Record<string, number> = { I: 1, V: 5, X: 10 }; let n = 0; for (let i = 0; i < r.length; i++) { const a = v[r[i]], b = v[r[i + 1]] ?? 0; n += a < b ? -a : a } return n }
 export function kunciNama(n: string): string {
-  let s = String(n ?? '').toUpperCase().replace(/\(.*?\)/g, ' ').trim()
+  let s = String(n ?? '').toUpperCase().replace(/\(.*?\)/g, ' ').replace(/[.,]/g, ' ').trim()
   for (let i = 0; i < 2; i++) s = s.replace(PREFIX, '')
-  s = s.replace(/\b0+(\d)/g, '$1')
-  return s.replace(/[^A-Z0-9]/g, '')
+  let t = s.split(/[^A-Z0-9]+/).filter(Boolean)
+  // tahun pembuatan di belakang dibuang HANYA bila sudah ada nomor lambung sebelumnya ("AH 98 2022", "NUSA VII 2022"); "SRIKANDI BARUNA 2003" tetap
+  if (t.length > 2 && /^(19|20)\d{2}$/.test(t[t.length - 1]) && t.slice(0, -1).some((x, i) => i > 0 && (/\d/.test(x) || ROMAWI.test(x)))) t = t.slice(0, -1)
+  if (t.length > 1 && ROMAWI.test(t[t.length - 1]) && t[t.length - 1]) t[t.length - 1] = String(romawi(t[t.length - 1])) // "SAMUDERA XXX" -> 30
+  return t.map(x => x.replace(/^0+(\d)/, '$1')).join('')
 }
 /** "TB A 1 / BG B 2; TB C" -> unit armada. Unit pertama yang bisa memancarkan AIS (TB/MV/KM) dipakai untuk pelacakan. */
 export function unitArmada(tbbg: string): { nama: string; jenis: string }[] {
@@ -45,6 +50,8 @@ export function cocokkan(nama: string, reg: Record<string, AisStatic>, manual?: 
   const sama = Object.entries(reg).filter(([, s]) => kunciNama(s.n) === k)
   if (sama.length === 1) return { mmsi: +sama[0][0], cocok: 'otomatis' as const, namaAis: sama[0][1].n, kandidat: [] }
   const kand = Object.entries(reg).map(([m, s]) => ({ mmsi: +m, n: s.n, skor: +mirip(k, kunciNama(s.n)).toFixed(2) })).filter(x => x.skor >= 0.6).sort((a, b) => b.skor - a.skor).slice(0, 5)
+  // otomatis juga bila satu kandidat sangat mirip (≥ 0,9), nomor lambung sama, dan jauh di atas kandidat kedua
+  const dig = (x: string) => x.replace(/\D/g, ''); if (!sama.length && kand[0] && kand[0].skor >= 0.9 && dig(kunciNama(kand[0].n)) === dig(k) && (!kand[1] || kand[1].skor <= kand[0].skor - 0.1)) return { mmsi: kand[0].mmsi, cocok: 'otomatis' as const, namaAis: kand[0].n, kandidat: [] }
   return { mmsi: null, cocok: null, kandidat: sama.length > 1 ? sama.map(([m, s]) => ({ mmsi: +m, n: s.n, skor: 1 })).slice(0, 5) : kand }
 }
 

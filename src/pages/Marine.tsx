@@ -10,7 +10,7 @@ import { useTheme } from '../theme'
 import { useAuth } from '../auth'
 import { isAdmin } from '../config/nav'
 import { snapBase } from '../config/snapshots'
-import { AIS_TIPE, AisData, AisTarget, GERAK_LABEL, GERAK_WARNA, Gerak, gerakDari, koordPltu, lamaDiam, linkMT, linkVF, perkiraanTiba } from '../domain/ais'
+import { kunciNama, AIS_TIPE, AisData, AisTarget, GERAK_LABEL, GERAK_WARNA, Gerak, gerakDari, koordPltu, lamaDiam, linkMT, linkVF, perkiraanTiba } from '../domain/ais'
 import { aisMapBaca, aisMapSimpan } from '../si/store'
 
 export const aisBase = () => snapBase().replace(/\/data\/snapshots$/, '/ais/ais')
@@ -148,10 +148,18 @@ function Pemetaan({ rows }: { rows: Row[] }) {
   const [map, setMap] = useState<Record<string, number>>({}); const [ubah, setUbah] = useState<Record<string, string>>({}); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [semua, setSemua] = useState(false)
   useEffect(() => { void aisMapBaca().then(setMap) }, [])
   const xs = rows.filter(r => semua || !r.mmsi)
+  const [tempel, setTempel] = useState('')
+  const terapkan = () => { const u = { ...ubah }; let n = 0, gagal: string[] = []
+    for (const l of tempel.split(/\n+/).map(x => x.trim()).filter(Boolean)) { const m = l.match(/(\d{9})/); if (!m) { gagal.push(l); continue } const nama = l.replace(m[1], '').replace(/[;,\t|:-]+/g, ' ').trim(); const k = kunciNama(nama)
+      const r = rows.find(x => x.key === k) ?? rows.find(x => k && (x.key.includes(k) || k.includes(x.key))); if (r) { u[r.key] = m[1]; n++ } else gagal.push(l) }
+    setUbah(u); setMsg(`${n} kapal terisi dari tempelan${gagal.length ? `, ${gagal.length} baris tidak cocok: ${gagal.slice(0, 3).join(' | ')}${gagal.length > 3 ? '…' : ''}` : ''}. Klik Simpan pemetaan.`) }
   const simpan = async () => { const m = { ...map }; for (const [k, v] of Object.entries(ubah)) { const n = parseInt(v.replace(/\D/g, ''), 10); if (!v.trim()) delete m[k]; else if (n >= 1e8 && n < 1e9) m[k] = n; else { setMsg(`MMSI ${v} tidak valid (harus 9 digit).`); return } }
     setBusy(true); try { await aisMapSimpan(m); setMap(m); setUbah({}); setMsg('Tersimpan. Berlaku di putaran robot berikutnya (±30 menit).') } catch (e: any) { setMsg(String(e?.message || e)) } finally { setBusy(false) } }
   return <Card title="Pemetaan MMSI (khusus Racel)" right={<label className="text-[11px] flex items-center gap-1.5"><input type="checkbox" checked={semua} onChange={e => setSemua(e.target.checked)} />tampilkan semua</label>}>
     <p className="text-[11.5px] text-slate-400 mb-2">Robot mencocokkan nama TB/MV ke MMSI otomatis bila namanya sama persis di AIS. Kalau belum ketemu atau salah, isi MMSI (9 digit, lihat di MarineTraffic/VesselFinder) atau klik kandidat. Kosongkan untuk kembali ke otomatis.</p>
+    <details className="mb-3"><summary className="text-[12px] cursor-pointer text-[#e6b457]">Tempel banyak sekaligus (nama kapal + MMSI per baris)</summary>
+      <textarea className="w-full mt-2 text-xs min-h-[90px]" value={tempel} onChange={e => setTempel(e.target.value)} placeholder={'TB Liberty 27 ; 525012345\nTB Bomas Star 525019876'} />
+      <button className="fchip on mt-1" disabled={!tempel.trim()} onClick={terapkan}>Terapkan ke tabel</button></details>
     <div className="overflow-x-auto"><table className="tbl-si tbl-grid w-full text-xs min-w-[760px]"><thead><tr><th>Armada</th><th>Unit dilacak</th><th>MMSI sekarang</th><th>Kandidat dari AIS</th><th>Cari</th><th>MMSI manual</th></tr></thead>
       <tbody>{xs.map(r => <tr key={r.key}><td>{r.armada}</td><td>{r.unit}</td><td className="num">{r.mmsi ? `${r.mmsi} (${r.cocok})` : '—'}</td><td>{r.kandidat?.length ? r.kandidat.map(k => <button key={k.mmsi} className="fchip mr-1 mb-1" onClick={() => setUbah({ ...ubah, [r.key]: String(k.mmsi) })}>{k.n} · {k.mmsi} · {Math.round(k.skor * 100)}%</button>) : <span className="text-slate-500">—</span>}</td>
         <td className="whitespace-nowrap"><a className="underline mr-2" href={cariMT(r.unit)} target="_blank" rel="noreferrer">MT</a><a className="underline" href={cariVF(r.unit)} target="_blank" rel="noreferrer">VF</a></td>
