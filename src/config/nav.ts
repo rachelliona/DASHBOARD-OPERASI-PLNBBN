@@ -1,3 +1,4 @@
+import { boleh, type Peran } from './akses'
 export type NavItem = { label: string; to?: string; soon?: boolean; children?: NavItem[]; icon?: string }
 const sheet = (name: string, label = name): NavItem => ({ label, to: '/sheet/' + encodeURIComponent(name) })
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
@@ -11,13 +12,13 @@ export const NAV: NavItem[] = [
   { label: 'ODS Batubara', to: '/ods-batubara', icon: 'coins' },
   { label: 'Marine Tracking', to: '/marine', icon: 'anchor' },
   { label: 'Monitoring', icon: 'activity', children: [
-    { label: 'Analisis', to: '/analisis' }, { label: 'Gantt Pasokan', to: '/gantt' }, { label: 'Simulasi ETA Shipment', to: '/simulasi' }, { label: 'Dashboard Interaktif', to: '/dashboard' }, { label: 'Shipment', to: '/shipment' }, { label: 'ETA Rakor & Keterlambatan', to: '/eta' }, { label: 'Linimasa Tahap', to: '/linimasa' }, { label: 'Pasokan PLTU', to: '/pltu' },
+    { label: 'Analisis', to: '/analisis' }, { label: 'Pemantau Demurrage', to: '/demurrage' }, { label: 'Gantt Pasokan', to: '/gantt' }, { label: 'Simulasi ETA Shipment', to: '/simulasi' }, { label: 'Dashboard Interaktif', to: '/dashboard' }, { label: 'Shipment', to: '/shipment' }, { label: 'ETA Rakor & Keterlambatan', to: '/eta' }, { label: 'Linimasa Tahap', to: '/linimasa' }, { label: 'Pasokan PLTU', to: '/pltu' },
     { label: 'Realisasi', children: [{ label: 'Ringkasan Realisasi', to: '/realisasi' }, { label: 'Per Bulan', children: BULAN.map(b => ({ label: b, to: '/realisasi/' + b })) },
       sheet('Realisasi PLTU'), sheet('Realisasi Mitra Tambang'), sheet('Realisasi Mitra Transport'),
       { label: 'Rekap (data mentah)', children: [sheet('Per PLTU Rekap'), sheet('Per IPP Rekap'), sheet('Data running (SUM)'), sheet('Data running (QTY)')] }] },
     { label: 'SI', children: [{ label: 'Dashboard SI', to: '/si/dashboard' }, { label: 'Rekap SI', to: '/si/rekap' }, { label: 'Plot SI', to: '/si/plot' }, { label: 'Peta SI', to: '/si/peta' }, sheet('ALL Shipment'), sheet('Nomor SI'), sheet('Realisasi Penugasan Mitra'), sheet('Pengalihan Shipment')] }] },
   { label: 'Kontrak', icon: 'contract', children: [{ label: 'Portofolio Kontrak', to: '/kontrak' }, { label: 'Kontrak vs Realisasi', to: '/kontrak/banding' }, { label: 'Data Kontrak', to: '/kontrak/data' }] },
-  { label: 'Mitra dan Kepatuhan', icon: 'users', children: [{ label: 'Kinerja Mitra', to: '/kinerja-mitra' }, sheet('List Izin Mitra'), sheet('Jetty'), sheet('Standar Rejection')] },
+  { label: 'Mitra dan Kepatuhan', icon: 'users', children: [{ label: 'Rapor Mitra', to: '/rapor-mitra' }, { label: 'Kinerja Mitra', to: '/kinerja-mitra' }, sheet('List Izin Mitra'), sheet('Jetty'), sheet('Standar Rejection')] },
   { label: 'Data', icon: 'db', children: [{ label: 'Sumber Data dan Kualitas Data', to: '/sumber-data' }, { label: 'Pengaturan', to: '/pengaturan' },
     { label: 'Sheet Bulanan (mentah)', children: BULAN.map(b => sheet(b)) }, sheet('Dashboard 1'), sheet('Data Sheet'), sheet('Pivot Table 2'), sheet('MINI DAHSBOARD'), sheet('Sheet13')] },
 ]
@@ -26,13 +27,16 @@ export const NAV: NavItem[] = [
 export const ADMIN_IDS = ['racel']
 /** Yang boleh membuat SI (terbit, revisi, koreksi). Dicocokkan dengan User ID atau nama depan akun. */
 export const SI_PEMBUAT = ['racel', 'popi', 'billy', 'andi', 'rendi', 'rully', 'catur', 'pras']
-export const bisaBuatSI = (u?: { id: string; nama?: string } | null) => !!u && ((u.id ?? '') + ' ' + (u.nama ?? '')).toLowerCase().split(/[^a-z]+/).some(t => SI_PEMBUAT.includes(t))
-export const bisaKoreksiBesar = (u?: { id: string; nama?: string } | null) => !!u && ((u.id ?? '') + ' ' + (u.nama ?? '')).toLowerCase().split(/[^a-z]+/).some(t => ['racel', 'andi', 'billy'].includes(t))
-export const isAdmin = (u?: { id: string } | null) => !!u && ADMIN_IDS.includes(u.id.trim().toLowerCase())
+export const bisaBuatSI = (u?: { id: string; nama?: string } | null) => boleh('buatSI', u)
+export const bisaKoreksiBesar = (u?: { id: string; nama?: string } | null) => boleh('koreksiBesar', u)
+export const isAdmin = (u?: { id: string; nama?: string } | null) => boleh('admin', u)
 export const DATA_SHEETS = new Set(['Dashboard 1', 'Data Sheet', 'Pivot Table 2', 'MINI DAHSBOARD', 'Sheet13', ...BULAN])
 /** Menu Kualitas hanya untuk akun ini. */
 /** Boleh tombol "Buka sheet" di ODS Transport/Batubara. */
-export const bisaBukaSheetOds = (u?: { id: string; nama?: string } | null) => !!u && ((u.id ?? '') + ' ' + (u.nama ?? '')).toLowerCase().split(/[^a-z]+/).some(t => ['racel', 'andara', 'tsani'].includes(t))
+export const bisaBukaSheetOds = (u?: { id: string; nama?: string } | null) => boleh('bukaSheetOds', u)
 export const KUALITAS_IDS = ['racel', 'rendi']
-export const bisaKualitas = (u?: { id: string } | null) => !!u && KUALITAS_IDS.includes(u.id.trim().toLowerCase())
-export const navFor = (admin: boolean, kualitas = false) => NAV.filter(n => (admin || n.label !== 'Data') && (kualitas || n.label !== 'Kualitas'))
+export const bisaKualitas = (u?: { id: string; nama?: string } | null) => boleh('kualitas', u)
+export const bisaRiwayat = (u?: { id: string; nama?: string } | null) => boleh('riwayat', u)
+const MENU_PERAN: Record<string, Peran> = { 'ODS Transport': 'odsTransport', 'ODS Batubara': 'odsBatubara', 'Marine Tracking': 'marine' }
+export const navFor = (admin: boolean, kualitas = false, u?: { id: string; nama?: string } | null) => NAV.filter(n => (admin || n.label !== 'Data') && (kualitas || n.label !== 'Kualitas') && (!MENU_PERAN[n.label] || !u || boleh(MENU_PERAN[n.label], u)))
+  .map(n => n.label === 'Data' ? { ...n, children: [...(n.children ?? []).slice(0, 2), { label: 'Hak Akses', to: '/hak-akses' }, ...(u && boleh('riwayat', u) ? [{ label: 'Riwayat Perubahan', to: '/riwayat' }] : []), ...(n.children ?? []).slice(2)] } : n)

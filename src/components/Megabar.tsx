@@ -10,7 +10,7 @@ const has = (it: NavItem, p: string): boolean => it.to ? same(p, it.to) : !!it.c
 const leaves = (it: NavItem): NavItem[] => it.to ? [it] : (it.children ?? []).flatMap(leaves)
 /** Menu atas gaya mega-menu: ikon di atas label, panel terbuka saat disorot atau diklik. Hanya desktop. */
 export default function Megabar() {
-  const { pathname } = useLocation(); const { user } = useAuth(); const NAVX = navFor(isAdmin(user), bisaKualitas(user)); const [open, setOpen] = useState<string | null>(null); const t = useRef<number>(); const box = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation(); const { user } = useAuth(); const NAVX = navFor(isAdmin(user), bisaKualitas(user), user); const [open, setOpen] = useState<string | null>(null); const t = useRef<number>(); const box = useRef<HTMLDivElement>(null)
   useEffect(() => setOpen(null), [pathname])
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null); const c = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(null) }; window.addEventListener('keydown', k); window.addEventListener('mousedown', c); return () => { window.removeEventListener('keydown', k); window.removeEventListener('mousedown', c) } }, [])
   const show = (l: string) => { window.clearTimeout(t.current); t.current = window.setTimeout(() => setOpen(l), 90) }

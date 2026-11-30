@@ -1,3 +1,4 @@
+import { catat, beda } from '../riwayat'
 import { useSyncExternalStore } from 'react'
 import { Blok, SI, kosong } from './types'
 import { SI_REMOTE_URL } from '../config/sources'
@@ -47,14 +48,16 @@ export async function aisMapBaca(): Promise<Record<string, number>> {
   if (!state.remote) return {}; try { const j = await (await fetch(state.remote + (state.remote.includes('?') ? '&' : '?') + 'action=list')).json(); const r = (j.rows ?? []).find((x: any) => x.id === 'cfg-ais-map'); return r?.map ?? {} } catch { return ((cfgRows.find(r => r.id === 'cfg-ais-map') as any)?.map) ?? {} }
 }
 export async function aisMapSimpan(map: Record<string, number>) {
-  if (!state.remote) throw new Error('Server SI belum tersambung'); await call({ action: 'save', row: { ...kosong(), id: 'cfg-ais-map', tahap: 'batal', sumber: 'cfg', nomor: null, tahun: 0, map, diubah: now() } })
+  if (!state.remote) throw new Error('Server SI belum tersambung'); catat('marine:pemetaan-mmsi', 'Pemetaan MMSI', map); await call({ action: 'save', row: { ...kosong(), id: 'cfg-ais-map', tahap: 'batal', sumber: 'cfg', nomor: null, tahun: 0, map, diubah: now() } })
 }
 /** Pengaturan kecil dashboard yang dibagi semua pengguna (disimpan di server SI sebagai baris cfg-<nama>). */
 export async function cfgBaca<T = any>(nama: string): Promise<T | null> {
-  if (!state.remote) return null; try { const j = await (await fetch(state.remote + (state.remote.includes('?') ? '&' : '?') + 'action=list')).json(); return ((j.rows ?? []).find((x: any) => x.id === 'cfg-' + nama)?.isi ?? null) as T | null } catch { return null }
+  if (!state.remote) return null; const q = (a: string) => state.remote + (state.remote.includes('?') ? '&' : '?') + 'action=' + a
+  try { const j = await (await fetch(q('cfg'))).json(); if (j?.ok && j.cfg) return (j.cfg['cfg-' + nama]?.isi ?? null) as T | null } catch { /* coba list */ }
+  try { const j = await (await fetch(q('list'))).json(); return ((j.rows ?? []).find((x: any) => x.id === 'cfg-' + nama)?.isi ?? null) as T | null } catch { return null }
 }
 export async function cfgSimpan(nama: string, isi: unknown) {
-  if (!state.remote) throw new Error('Server SI belum tersambung'); await call({ action: 'save', row: { ...kosong(), id: 'cfg-' + nama, tahap: 'batal', sumber: 'cfg', nomor: null, tahun: 0, isi, diubah: now() } })
+  if (!state.remote) throw new Error('Server SI belum tersambung'); catat('pengaturan:' + nama, 'Pengaturan ' + nama, isi); await call({ action: 'save', row: { ...kosong(), id: 'cfg-' + nama, tahap: 'batal', sumber: 'cfg', nomor: null, tahun: 0, isi, diubah: now() } })
 }
 export const siActions = {
   /** Muat arsip Databas SI + sheet SI 2026 supaya nomor berikutnya MELANJUTKAN nomor yang sudah ada (tidak mulai dari 0001). Sheet diambil ulang tiap dipanggil. */
@@ -188,4 +191,18 @@ export async function kosongkanSheet(nomor: number | null, tahun: number): Promi
     for (const r of state.rows.filter(r => r.tahun === tahun && r.nomor === nomor && r.sumber !== 'sistem')) await siActions.hapus(r.id)
     await tandaiArsipHapus(tahun, nomor)
     return { ok: true, pesan: `Baris SI ${nomor} di spreadsheet sudah dikosongkan.` } } catch (e: any) { return { ok: false, pesan: 'Gagal mengosongkan spreadsheet: ' + String(e?.message || e) } }
+}
+
+/* ---------- Riwayat perubahan: catat aksi SI penting ---------- */
+{
+  const objek = (r: any) => { if (!r) return 'SI'; if (typeof r === 'string') r = state.rows.find(x => x.id === r) ?? { id: r }; return `SI ${r.nomor ?? '(pengajuan)'}${r.tahun ? '/' + r.tahun : ''}${r.kapal ? ' · ' + String(r.kapal).slice(0, 40) : ''}` }
+  const A = siActions as any
+  for (const m of ['ajukan', 'terbitkan', 'revisi', 'koreksi', 'kelola', 'hapus', 'hapusPengajuan', 'blokir', 'blokirBanyak', 'lepasBlok', 'unggah', 'simpan']) {
+    const f = A[m]; if (typeof f !== 'function') continue
+    A[m] = async (...a: any[]) => { const lama = typeof a[0] === 'string' ? state.rows.find(x => x.id === a[0]) : a[0]; const r = await f(...a)
+      try { const id = (r && r.id) || (lama && lama.id) || ''; if (m === 'simpan' && /^(cfg-|hapus-)/.test(id)) return r
+        const d = m === 'koreksi' || m === 'kelola' || m === 'simpan' ? beda(lama, r ?? a[1]) : m === 'blokir' || m === 'lepasBlok' ? { tahun: a[0], nomor: a[1], ket: a[2] } : m === 'blokirBanyak' ? { tahun: a[0], dari: a[1], jumlah: a[2], ket: a[3] } : undefined
+        catat('si:' + m, m.startsWith('blokir') || m === 'lepasBlok' ? `Nomor ${a[1]}/${a[0]}` : objek(r ?? lama), d) } catch { /* abaikan */ }
+      return r }
+  }
 }
