@@ -11,7 +11,7 @@ import { useAuth } from '../auth'
 import { isAdmin } from '../config/nav'
 import { snapBase } from '../config/snapshots'
 import { kunciNama, AIS_TIPE, AisData, AisTarget, GERAK_LABEL, GERAK_WARNA, Gerak, gerakDari, koordPltu, lamaDiam, linkMT, linkVF, perkiraanTiba } from '../domain/ais'
-import { aisMapBaca, aisMapSimpan } from '../si/store'
+import { aisMapBaca, aisMapSimpan, cfgBaca, cfgSimpan } from '../si/store'
 
 export const aisBase = () => snapBase().replace(/\/data\/snapshots$/, '/ais/ais')
 const REPO_ACTIONS = 'https://github.com/rachelliona/DASHBOARD-OPERASI-PLNBBN/actions/workflows/ais.yml'
@@ -22,6 +22,26 @@ const namaCari = (u: string) => encodeURIComponent(u.replace(/^(TB|TK|MV|KM|BG)\
 const cariMT = (u: string) => `https://www.marinetraffic.com/en/ais/index/search/all/keyword:${namaCari(u)}`
 const cariVF = (u: string) => `https://www.vesselfinder.com/vessels?name=${namaCari(u)}`
 /** Peta resmi VesselFinder (gratis, boleh disematkan). mmsi = tampilkan kapal itu + jejak 24 jam; tanpa mmsi = semua kapal di area. */
+/** Peta resmi MarineTraffic (embed). mmsi = satu kapal dengan kartu info; fleet = email akun MarineTraffic pemilik "My Fleet" (semua kapal armada di satu peta). */
+const mtSrc = (o: { mmsi?: number | null; fleet?: string; lat?: number; lon?: number; zoom?: number }) => `https://www.marinetraffic.com/en/ais/embed/zoom:${o.zoom ?? 5}/centery:${o.lat ?? -2.5}/centerx:${o.lon ?? 116}/maptype:4/shownames:${o.fleet ? 'true' : 'false'}/mmsi:${o.mmsi ?? 0}/shipid:0/fleet:${o.fleet ? encodeURIComponent(o.fleet) : ''}/fleet_id:/vtypes:/showmenu:false/remember:false`
+function PetaMT({ rows }: { rows: Row[] }) {
+  const { user } = useAuth(); const admin = isAdmin(user)
+  const kapal = rows.filter(r => r.mmsi); const [mode, setMode] = useState<'kapal' | 'grid' | 'armada'>('kapal'); const [pilih, setPilih] = useState<number | null>(null)
+  const [fleet, setFleet] = useState(''); const [isi, setIsi] = useState(''); const [msg, setMsg] = useState('')
+  useEffect(() => { void cfgBaca<{ fleet?: string }>('mt').then(c => { if (c?.fleet) { setFleet(c.fleet); setIsi(c.fleet) } }) }, [])
+  const cur = kapal.find(r => r.mmsi === pilih) ?? kapal[0]
+  return <Card title="Peta MarineTraffic — kapal shipment saya" right={<div className="flex gap-1.5">{([['kapal', 'Per kapal'], ['grid', 'Galeri'], ['armada', 'Armada (fleet)']] as const).map(([k, l]) => <button key={k} className={'fchip' + (mode === k ? ' on' : '')} onClick={() => setMode(k)}>{l}</button>)}</div>}>
+    {mode !== 'armada' && !kapal.length && <p className="text-[12.5px] text-slate-400">Belum ada kapal shipment yang punya MMSI. Isi MMSI di Pemetaan MMSI (atau aktifkan Datalastic), kapal langsung tampil di sini.</p>}
+    {mode === 'kapal' && cur && <><div className="flex gap-2 items-center flex-wrap mb-2"><select value={cur.mmsi!} onChange={e => setPilih(+e.target.value)} className="max-w-full">{kapal.map(r => <option key={r.key} value={r.mmsi!}>{r.unit} · {r.pltu ? 'PLTU ' + r.pltu : '—'}{r.si ? ' · SI ' + r.si : ''}</option>)}</select><span className="text-[11px] text-slate-400">{kapal.length} kapal shipment ber-MMSI</span></div>
+      <iframe key={cur.mmsi!} title="MarineTraffic" src={mtSrc({ mmsi: cur.mmsi, lat: cur.pos?.lat, lon: cur.pos?.lon, zoom: cur.pos ? 9 : 5 })} className="w-full rounded-xl border border-white/10" style={{ height: 460 }} loading="lazy" /></>}
+    {mode === 'grid' && kapal.length > 0 && <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">{kapal.slice(0, 9).map(r => <div key={r.key}><div className="text-[12px] font-semibold mb-1 truncate">{r.unit} <span className="text-slate-400 font-normal">→ {r.pltu || '—'}</span></div><iframe title={r.unit} src={mtSrc({ mmsi: r.mmsi, lat: r.pos?.lat, lon: r.pos?.lon, zoom: r.pos ? 8 : 5 })} className="w-full rounded-xl border border-white/10" style={{ height: 260 }} loading="lazy" /></div>)}{kapal.length > 9 && <p className="text-[11px] text-slate-400">Menampilkan 9 dari {kapal.length} kapal (supaya halaman tidak berat). Pakai mode Per kapal untuk sisanya.</p>}</div>}
+    {mode === 'armada' && <>{fleet ? <iframe key={fleet} title="MarineTraffic fleet" src={mtSrc({ fleet })} className="w-full rounded-xl border border-white/10" style={{ height: 480 }} loading="lazy" /> : <p className="text-[12.5px] text-slate-400 mb-2">Belum ada armada MarineTraffic yang disambungkan.</p>}
+      {admin && <div className="mt-2 text-[12px]"><ol className="list-decimal ml-5 text-slate-300 space-y-0.5 mb-2"><li>Login di marinetraffic.com → menu <b>My Fleet</b> → tambahkan kapal-kapal shipment kamu.</li><li>Isi email akun MarineTraffic itu di bawah → Simpan. Peta armada tampil untuk semua pengguna dashboard.</li></ol>
+        <div className="flex gap-2 items-center flex-wrap"><input className="!w-72" placeholder="email akun MarineTraffic (pemilik My Fleet)" value={isi} onChange={e => setIsi(e.target.value)} /><button className="fchip on" onClick={async () => { try { await cfgSimpan('mt', { fleet: isi.trim() }); setFleet(isi.trim()); setMsg('Tersimpan.') } catch (e: any) { setMsg(String(e?.message || e)) } }}>Simpan</button>{msg && <span className="text-amber-300">{msg}</span>}</div>
+        <p className="text-[11px] text-slate-400 mt-1">Fitur fleet di peta sematan MarineTraffic tergantung paket/akun MarineTraffic; kalau peta tetap kosong, pakai mode Per kapal / Galeri.</p></div>}</>}
+    <p className="text-[11px] text-slate-400 mt-2">Peta resmi MarineTraffic yang disematkan; hanya menampilkan kapal shipment kamu yang sudah punya MMSI. Klik kapal di peta untuk kartu info MarineTraffic.</p>
+  </Card>
+}
 function PetaVF({ mmsi, lat = -2.5, lon = 116, zoom = 5, tinggi = 420 }: { mmsi?: number | null; lat?: number; lon?: number; zoom?: number; tinggi?: number }) {
   const doc = `<!doctype html><html><body style="margin:0;background:#0b1220"><script>var width="100%";var height="${tinggi}";var latitude="${lat}";var longitude="${lon}";var zoom="${zoom}";var names=true;${mmsi ? `var mmsi="${mmsi}";var show_track=true;` : ''}<\/script><script src="https://www.vesselfinder.com/aismap.js"><\/script></body></html>`
   return <iframe title="Peta VesselFinder" srcDoc={doc} className="w-full rounded-xl border border-white/10" style={{ height: tinggi + 4 }} loading="lazy" />
@@ -130,6 +150,7 @@ export default function Marine() {
       <Card title="Paling lama diam (jam)">{(() => { const xs = rows.filter(r => r.diam > 0).sort((a, b) => b.diam - a.diam).slice(0, 7); const mx = Math.max(1, ...xs.map(x => x.diam)); return xs.length ? <div className="space-y-1.5">{xs.map(r => <button key={r.key} onClick={() => buka(r)} className="block w-full text-left"><div className="flex justify-between text-[11.5px]"><span className="truncate">{r.unit}</span><b className="num">{nf(r.diam)} j</b></div><div className="h-1.5 rounded-full bg-white/10 overflow-hidden"><i className="block h-full rounded-full" style={{ width: r.diam / mx * 100 + '%', background: GERAK_WARNA[r.g] }} /></div></button>)}</div> : <p className="text-xs text-slate-400">Belum ada data diam.</p> })()}</Card>
     </div>
 
+    <PetaMT rows={rows} />
     <Card title="Peta langsung VesselFinder (semua kapal)" right={<span className="text-[11px] text-slate-400">data langsung dari VesselFinder · zoom & klik kapal di peta</span>}>
       <PetaVF tinggi={460} /><p className="text-[11px] text-slate-400 mt-2">Peta resmi VesselFinder yang disematkan (gratis). Menampilkan semua kapal yang terdeteksi VesselFinder, termasuk yang belum ada di robot. Klik kapal di peta untuk nama & MMSI, lalu isi di Pemetaan MMSI supaya ikut dianalisis.</p></Card>
     <Card title="Kapal per PLTU tujuan" right={<span className="text-[11px] text-slate-400">klik baris</span>}>

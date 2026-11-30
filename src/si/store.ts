@@ -49,6 +49,13 @@ export async function aisMapBaca(): Promise<Record<string, number>> {
 export async function aisMapSimpan(map: Record<string, number>) {
   if (!state.remote) throw new Error('Server SI belum tersambung'); await call({ action: 'save', row: { ...kosong(), id: 'cfg-ais-map', tahap: 'batal', sumber: 'cfg', nomor: null, tahun: 0, map, diubah: now() } })
 }
+/** Pengaturan kecil dashboard yang dibagi semua pengguna (disimpan di server SI sebagai baris cfg-<nama>). */
+export async function cfgBaca<T = any>(nama: string): Promise<T | null> {
+  if (!state.remote) return null; try { const j = await (await fetch(state.remote + (state.remote.includes('?') ? '&' : '?') + 'action=list')).json(); return ((j.rows ?? []).find((x: any) => x.id === 'cfg-' + nama)?.isi ?? null) as T | null } catch { return null }
+}
+export async function cfgSimpan(nama: string, isi: unknown) {
+  if (!state.remote) throw new Error('Server SI belum tersambung'); await call({ action: 'save', row: { ...kosong(), id: 'cfg-' + nama, tahap: 'batal', sumber: 'cfg', nomor: null, tahun: 0, isi, diubah: now() } })
+}
 export const siActions = {
   /** Muat arsip Databas SI + sheet SI 2026 supaya nomor berikutnya MELANJUTKAN nomor yang sudah ada (tidak mulai dari 0001). Sheet diambil ulang tiap dipanggil. */
   /** Mode server: tarik registri, lalu kirim ke server SI lama (arsip + sheet) yang belum ada di sana, supaya nomor server melanjutkan nomor terakhir. */
