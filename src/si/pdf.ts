@@ -1,6 +1,6 @@
 import { ringkasPltu, singkat } from './singkatan'
 import { SI, ALASAN } from './types'
-import { fmtNomor, rentangId, tglId } from './logic'
+import { fmtNomor, pelabuhanBongkar, rentangId, tglId } from './logic'
 const BASE = import.meta.env.BASE_URL
 export function barisSurat(s: SI): [string, string][] {
   const fr = s.skema === 'Freight'; const r: [string, string][] = []
@@ -10,7 +10,7 @@ export function barisSurat(s: SI): [string, string][] {
   r.push(['Jumlah Barang', s.volume != null ? `${s.volume} Ton atau sesuai draught` : '-'])
   r.push(['Nama Kapal/Tongkang', s.kapal ? `${s.kapal} or subs${s.moda ? ` (${/ft|vessel/i.test(s.moda) ? s.moda : s.moda})` : ''}` : '-'])
   r.push(['Pelabuhan Muat', s.muat || '-'], ['Laycan', rentangId(s.laycanMulai, s.laycanSelesai) || s.laycanTeks || '-'])
-  r.push([fr ? 'ETA PLTU' : 'ETA Pelabuhan Bongkar', rentangId(s.etaMulai, s.etaSelesai) || s.etaTeks || '-'], [fr ? 'PLTU Bongkar' : 'Pelabuhan Bongkar', s.bongkar || s.pltu || '-'])
+  r.push([fr ? 'ETA PLTU' : 'ETA Pelabuhan Bongkar', rentangId(s.etaMulai, s.etaSelesai) || s.etaTeks || '-'], [fr ? 'PLTU Bongkar' : 'Pelabuhan Bongkar', s.bongkar || pelabuhanBongkar(s.pltu, s.notify, s.consignee) || '-'])
   return r
 }
 async function img(u: string) { try { const b = await (await fetch(u)).blob(); return await new Promise<string>(ok => { const f = new FileReader(); f.onload = () => ok(String(f.result)); f.readAsDataURL(b) }) } catch { return '' } }

@@ -1,3 +1,4 @@
+import { pelabuhanBongkar } from './logic'
 import { SI, ALASAN } from './types'
 import { fmtNomor, rentangId, tglId } from './logic'
 import { namaFile } from './pdf'
@@ -53,7 +54,7 @@ function isiTabelRinci(tb: Element, s: SI) {
     if (l === 'pelabuhan muat') return s.muat
     if (l === 'laycan') return lay
     if (l.startsWith('eta')) return eta
-    if (l === 'pelabuhan bongkar' || l === 'pltu bongkar') return s.bongkar || s.pltu
+    if (l === 'pelabuhan bongkar' || l === 'pltu bongkar') return s.bongkar || pelabuhanBongkar(s.pltu, s.notify, s.consignee)
     return null
   }
   void fr

@@ -109,7 +109,7 @@ export function pelabuhanBongkar(nama: string, notify = '', consignee = ''): str
   const rapi = (k: string) => k.replace(/^Kab(?:upaten)?\.?\s*/i, 'Kab. ').replace(/\s+/g, ' ').trim()
   const peta = KAB_PLTU.find(([re]) => re.test(n))?.[1]
   const kab = peta || (sisa.match(kabRe) || [])[1] || (notify.match(kabRe) || [])[1] || (consignee.match(kabRe) || [])[1] || ''
-  const bukanPltu = /^(jetty|pt\b|pelabuhan|tuks|duks)|port\b|anchorage|jetty/i.test(base) || /\bPLTU\b/i.test(base)
+  const bukanPltu = /\bPLTU\b/i.test(base) || /^(jetty|pelabuhan|tuks|duks)\b|\bport\b|anchorage/i.test(base) // PLTU tujuan selalu diawali "PLTU", termasuk nama PT/IPP; jetty/pelabuhan umum tidak
   const nm = bukanPltu ? base : `PLTU ${base}`
   return kab ? `${nm}, ${rapi(kab)}` : nm
 }

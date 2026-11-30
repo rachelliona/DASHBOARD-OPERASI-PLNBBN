@@ -27,6 +27,7 @@ describe('pelabuhan bongkar otomatis', () => {
     expect(pelabuhanBongkar('Tanjung Awar-Awar, Tuban')).toBe('PLTU Tanjung Awar-Awar, Kab. Tuban')
     expect(pelabuhanBongkar('Mamuju 2 x 25 MW')).toBe('PLTU Mamuju 2 x 25 MW, Kab. Mamuju')
     expect(pelabuhanBongkar('Jetty Maspion, Gresik, Jawa Timur')).toBe('Jetty Maspion, Kab. Gresik')
+    expect(pelabuhanBongkar('PT Indonesia Energi Dinamika', 'Desa Tj. Batu, Kecamatan Tenggarong Seberang, Kabupaten Kutai Kartanegara, Kalimantan Timur 75572')).toBe('PLTU PT Indonesia Energi Dinamika, Kab. Kutai Kartanegara')
     expect(pelabuhanBongkar('PLTU Sulut 1')).toBe('PLTU Sulut 1, Kab. Bolaang Mongondow Utara')
     expect(bongkarSheet('PLTU Adipala, Kab. Cilacap')).toBe('PLTU Adipala')
   })
