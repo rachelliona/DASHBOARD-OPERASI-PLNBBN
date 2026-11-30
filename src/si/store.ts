@@ -162,7 +162,7 @@ async function tulisSheet(s: SI, timpa: boolean) { return antre(() => tulisSheet
 async function tulisSheet0(s: SI, timpa: boolean) {
   if (!state.remote || s.nomor == null || s.sumber !== 'sistem' || s.tahap === 'pengajuan') return
   emit({ sheet: 'proses', sheetMsg: '' })
-  try { if (!refJetty) { try { refJetty = (await (await fetch(BASE + 'si/ref.json')).json()).jetty ?? [] } catch { refJetty = [] } }
+  try { if (!refJetty) { try { refJetty = (await (await fetch(BASE + 'si/ref.json', { cache: 'no-cache' })).json()).jetty ?? [] } catch { refJetty = [] } }
     const j = await call({ action: 'sheet', nomor: s.nomor, tahun: s.tahun, nilai: nilaiSheet(s, refJetty!), timpa }); emit({ sheet: 'ok', sheetMsg: j.dilewati ? 'Baris sheet sudah terisi, tidak ditimpa.' : `Tercatat di spreadsheet monitoring (baris ${j.baris}).` })
   } catch (e: any) { emit({ sheet: 'gagal', sheetMsg: 'Gagal menulis ke spreadsheet: ' + String(e?.message || e) }) }
 }
