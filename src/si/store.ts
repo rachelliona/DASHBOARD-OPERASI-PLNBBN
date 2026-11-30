@@ -41,6 +41,14 @@ async function tandaiArsipHapus(tahun: number, nomor: number) {
   const id = `sheet-${tahun}-${nomor}`; if (hapusan.has(id)) return; hapusan.add(id); try { localStorage.setItem(KH, JSON.stringify([...hapusan])) } catch { /* abaikan */ }
   if (state.remote) { try { await call({ action: 'save', row: { ...kosong(), id: 'hapus-' + id, tahap: 'batal', tahun, nomor: null, sumber: 'sistem', dibuat: now(), diubah: now() } }) } catch { /* abaikan */ } }
 }
+let cfgRows: SI[] = []
+/** Pemetaan manual armada -> MMSI untuk Marine Tracking (disimpan di server SI sebagai baris cfg-ais-map). */
+export async function aisMapBaca(): Promise<Record<string, number>> {
+  if (!state.remote) return {}; try { const j = await (await fetch(state.remote + (state.remote.includes('?') ? '&' : '?') + 'action=list')).json(); const r = (j.rows ?? []).find((x: any) => x.id === 'cfg-ais-map'); return r?.map ?? {} } catch { return ((cfgRows.find(r => r.id === 'cfg-ais-map') as any)?.map) ?? {} }
+}
+export async function aisMapSimpan(map: Record<string, number>) {
+  if (!state.remote) throw new Error('Server SI belum tersambung'); await call({ action: 'save', row: { ...kosong(), id: 'cfg-ais-map', tahap: 'batal', sumber: 'cfg', nomor: null, tahun: 0, map, diubah: now() } })
+}
 export const siActions = {
   /** Muat arsip Databas SI + sheet SI 2026 supaya nomor berikutnya MELANJUTKAN nomor yang sudah ada (tidak mulai dari 0001). Sheet diambil ulang tiap dipanggil. */
   /** Mode server: tarik registri, lalu kirim ke server SI lama (arsip + sheet) yang belum ada di sana, supaya nomor server melanjutkan nomor terakhir. */
@@ -70,7 +78,7 @@ export const siActions = {
   setRemote: (u: string) => emit({ remote: u.trim(), sync: '', err: '' }),
   /** Tarik seluruh registri dari server bersama (menggantikan salinan lokal). */
   async tarik() { if (!state.remote) return; emit({ sync: 'proses', err: '' }); try { const r = await fetch(state.remote + (state.remote.includes('?') ? '&' : '?') + 'action=list'); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'gagal'); const semua = j.rows as SI[]; let baruHapus = false; for (const x of semua) if (x.id.startsWith('hapus-') && !hapusan.has(x.id.slice(6))) { hapusan.add(x.id.slice(6)); baruHapus = true } if (baruHapus) { try { localStorage.setItem(KH, JSON.stringify([...hapusan])) } catch { /* abaikan */ } }
-      emit({ rows: semua.filter(x => !x.id.startsWith('hapus-') && !hapusan.has(x.id)), blok: j.blok as Blok[], sync: 'ok', at: now(), err: '' }) } catch (e: any) { emit({ sync: 'gagal', err: String(e?.message || e) }) } },
+      cfgRows = semua.filter(x => x.id.startsWith('cfg-')); emit({ rows: semua.filter(x => !x.id.startsWith('cfg-') && !x.id.startsWith('hapus-') && !hapusan.has(x.id)), blok: j.blok as Blok[], sync: 'ok', at: now(), err: '' }) } catch (e: any) { emit({ sync: 'gagal', err: String(e?.message || e) }) } },
   setAll: (rows: SI[], blok?: Blok[]) => emit({ rows, ...(blok ? { blok } : {}) }),
   /** Impor massal ke server (hanya admin) lalu simpan lokal. */
   async dorong(rows: SI[]) { if (state.remote) { emit({ sync: 'proses' }); try { await call({ action: 'import', rows, blok: state.blok }); emit({ sync: 'ok', at: now() }) } catch (e: any) { emit({ sync: 'gagal', err: String(e?.message || e) }); throw e } } },
