@@ -18,6 +18,9 @@ const REPO_ACTIONS = 'https://github.com/rachelliona/DASHBOARD-OPERASI-PLNBBN/ac
 const nf = (v: number | null | undefined, d = 1) => v == null || !isFinite(v) ? '—' : v.toLocaleString('id-ID', { maximumFractionDigits: d })
 const tgl = (t: number | null | undefined, jam = true) => t == null ? '—' : new Date(t).toLocaleString('id-ID', { day: '2-digit', month: 'short', ...(jam ? { hour: '2-digit', minute: '2-digit' } : {}), timeZone: 'Asia/Jakarta' })
 const umur = (t: number | null | undefined, now: number) => { if (t == null) return '—'; const m = Math.round((now - t) / 6e4); return m < 60 ? `${m} mnt lalu` : m < 48 * 60 ? `${Math.round(m / 60)} jam lalu` : `${Math.round(m / 1440)} hari lalu` }
+const namaCari = (u: string) => encodeURIComponent(u.replace(/^(TB|TK|MV|KM|BG)\.?\s+/i, '').replace(/\(.*?\)/g, '').trim())
+const cariMT = (u: string) => `https://www.marinetraffic.com/en/ais/index/search/all/keyword:${namaCari(u)}`
+const cariVF = (u: string) => `https://www.vesselfinder.com/vessels?name=${namaCari(u)}`
 const STAGE: Record<string, string> = { carryOver: 'Carry over', loading: 'Loading', sailing: 'Sailing', tiba: 'Tiba / antri', bongkar: 'Proses bongkar' }
 
 type Row = AisTarget & { g: Gerak; est: ReturnType<typeof perkiraanTiba>; selisih: number | null; diam: number; dest: ReturnType<typeof koordPltu> }
@@ -54,6 +57,7 @@ export default function Marine() {
       body: <div className="text-[12.5px] space-y-2">
         <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1">{[['Armada', r.armada], ['Unit dilacak', `${r.unit}${r.jenis ? ' (' + r.jenis + ')' : ''}`], ['Nama di AIS', r.namaAis || st?.n || '—'], ['Pencocokan', r.cocok === 'manual' ? 'Manual' : r.cocok === 'otomatis' ? 'Otomatis (nama sama)' : 'Belum'], ['Tipe AIS', AIS_TIPE(st?.tp)], ['Call sign / IMO', [st?.cs, st?.imo].filter(Boolean).join(' / ') || '—'], ['Panjang', st?.len ? st.len + ' m' : '—'], ['Tujuan di AIS', st?.dest || '—'], ['ETA di AIS', st?.eta || '—'], ['Tahap monitoring', r.stage ? STAGE[r.stage] ?? r.stage : r.status], ['Mitra / transportir', [r.mitra, r.transport].filter(Boolean).join(' · ') || '—'], ['Muat', r.jetty || '—'], ['Laycan', r.laycan || '—'], ['Posisi', r.pos ? `${r.pos.lat.toFixed(4)}, ${r.pos.lon.toFixed(4)} · haluan ${nf(r.pos.hdg ?? r.pos.cog, 0)}°` : '—']].map(([a, b]) => <div key={a} className="flex justify-between gap-3 border-b border-white/5 py-1"><span className="text-slate-400">{a}</span><b className="text-right">{b}</b></div>)}</div>
         {r.mmsi && <div className="flex gap-2 flex-wrap pt-1"><a className="pbtn" href={linkMT(r.mmsi)} target="_blank" rel="noreferrer"><ExternalLink size={13} /> MarineTraffic</a><a className="pbtn" href={linkVF(r.mmsi)} target="_blank" rel="noreferrer"><ExternalLink size={13} /> VesselFinder</a></div>}
+        {!r.mmsi && <div className="flex gap-2 flex-wrap"><a className="pbtn" href={cariMT(r.unit)} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Cari di MarineTraffic</a><a className="pbtn" href={cariVF(r.unit)} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Cari di VesselFinder</a></div>}
         {!r.mmsi && <p className="text-amber-300">Kapal ini belum terhubung ke MMSI. {r.kandidat?.length ? `Kandidat: ${r.kandidat.map(k => `${k.n} (${k.mmsi})`).join(', ')}.` : 'Belum ada nama mirip di registri AIS.'} Atur di bagian "Pemetaan MMSI".</p>}
       </div>,
       note: 'Perkiraan tiba = jarak garis lurus ke PLTU ÷ kecepatan rata-rata 6 jam terakhir (bukan rute pelayaran sebenarnya). Data AIS bisa telat atau bolong bila kapal di luar jangkauan stasiun.' })
@@ -140,10 +144,11 @@ function Pemetaan({ rows }: { rows: Row[] }) {
     setBusy(true); try { await aisMapSimpan(m); setMap(m); setUbah({}); setMsg('Tersimpan. Berlaku di putaran robot berikutnya (±30 menit).') } catch (e: any) { setMsg(String(e?.message || e)) } finally { setBusy(false) } }
   return <Card title="Pemetaan MMSI (khusus Racel)" right={<label className="text-[11px] flex items-center gap-1.5"><input type="checkbox" checked={semua} onChange={e => setSemua(e.target.checked)} />tampilkan semua</label>}>
     <p className="text-[11.5px] text-slate-400 mb-2">Robot mencocokkan nama TB/MV ke MMSI otomatis bila namanya sama persis di AIS. Kalau belum ketemu atau salah, isi MMSI (9 digit, lihat di MarineTraffic/VesselFinder) atau klik kandidat. Kosongkan untuk kembali ke otomatis.</p>
-    <div className="overflow-x-auto"><table className="tbl-si tbl-grid w-full text-xs min-w-[760px]"><thead><tr><th>Armada</th><th>Unit dilacak</th><th>MMSI sekarang</th><th>Kandidat dari AIS</th><th>MMSI manual</th></tr></thead>
+    <div className="overflow-x-auto"><table className="tbl-si tbl-grid w-full text-xs min-w-[760px]"><thead><tr><th>Armada</th><th>Unit dilacak</th><th>MMSI sekarang</th><th>Kandidat dari AIS</th><th>Cari</th><th>MMSI manual</th></tr></thead>
       <tbody>{xs.map(r => <tr key={r.key}><td>{r.armada}</td><td>{r.unit}</td><td className="num">{r.mmsi ? `${r.mmsi} (${r.cocok})` : '—'}</td><td>{r.kandidat?.length ? r.kandidat.map(k => <button key={k.mmsi} className="fchip mr-1 mb-1" onClick={() => setUbah({ ...ubah, [r.key]: String(k.mmsi) })}>{k.n} · {k.mmsi} · {Math.round(k.skor * 100)}%</button>) : <span className="text-slate-500">—</span>}</td>
+        <td className="whitespace-nowrap"><a className="underline mr-2" href={cariMT(r.unit)} target="_blank" rel="noreferrer">MT</a><a className="underline" href={cariVF(r.unit)} target="_blank" rel="noreferrer">VF</a></td>
         <td><input className="!w-32" inputMode="numeric" placeholder={map[r.key] ? String(map[r.key]) : '9 digit'} value={ubah[r.key] ?? (map[r.key] ? String(map[r.key]) : '')} onChange={e => setUbah({ ...ubah, [r.key]: e.target.value })} /></td></tr>)}
-        {!xs.length && <tr><td colSpan={5} className="text-center text-slate-400 py-3">Semua kapal sudah punya MMSI.</td></tr>}</tbody></table></div>
+        {!xs.length && <tr><td colSpan={6} className="text-center text-slate-400 py-3">Semua kapal sudah punya MMSI.</td></tr>}</tbody></table></div>
     <div className="flex items-center gap-2 mt-2"><button className="fchip on" disabled={busy || !Object.keys(ubah).length} onClick={simpan}>{busy ? 'Menyimpan…' : 'Simpan pemetaan'}</button>{msg && <span className="text-[11.5px] text-amber-300">{msg}</span>}</div>
   </Card>
 }
