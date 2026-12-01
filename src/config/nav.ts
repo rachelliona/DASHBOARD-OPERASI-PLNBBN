@@ -39,4 +39,4 @@ export const bisaKualitas = (u?: { id: string; nama?: string } | null) => boleh(
 export const bisaRiwayat = (u?: { id: string; nama?: string } | null) => boleh('riwayat', u)
 const MENU_PERAN: Record<string, Peran> = { 'ODS Transport': 'odsTransport', 'ODS Batubara': 'odsBatubara', 'Marine Tracking': 'marine' }
 export const navFor = (admin: boolean, kualitas = false, u?: { id: string; nama?: string } | null) => NAV.filter(n => (admin || n.label !== 'Data') && (kualitas || n.label !== 'Kualitas') && (!MENU_PERAN[n.label] || !u || boleh(MENU_PERAN[n.label], u)))
-  .map(n => n.label === 'Data' ? { ...n, children: [...(n.children ?? []).slice(0, 2), { label: 'Hak Akses', to: '/hak-akses' }, ...(u && boleh('riwayat', u) ? [{ label: 'Riwayat Perubahan', to: '/riwayat' }] : []), ...(n.children ?? []).slice(2)] } : n)
+  .map(n => n.label === 'Data' ? { ...n, children: [{ label: 'Setelan', to: '/setelan' }, ...(n.children ?? []).slice(0, 2), { label: 'Hak Akses', to: '/hak-akses' }, ...(u && boleh('riwayat', u) ? [{ label: 'Riwayat Perubahan', to: '/riwayat' }] : []), ...(n.children ?? []).slice(2)] } : n)

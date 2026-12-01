@@ -12,9 +12,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD && (location.protocol =
   const had = !!navigator.serviceWorker.controller; let reloaded = false
   /* versi baru aktif -> muat ulang sekali agar HP tidak nyangkut di versi lama */
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || reloaded) return; reloaded = true; location.reload() })
-  navigator.serviceWorker.register('./sw.js').then(reg => {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
     const cek = () => { reg.update().catch(() => { /* offline */ }) }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cek() })
-    window.addEventListener('pln-refresh', cek)
+    window.addEventListener('pln-refresh', cek); setInterval(cek, 10 * 60e3); cek()
   }).catch(() => { /* tanpa offline cache: aplikasi tetap jalan */ })
 })
