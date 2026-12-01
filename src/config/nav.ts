@@ -6,7 +6,7 @@ export const NAV: NavItem[] = [
   { label: 'Ringkasan', to: '/', icon: 'dash' },
   { label: 'Peta Shipment', to: '/peta', icon: 'map' },
   { label: 'Laporan Harian', to: '/laporan/harian', icon: 'report' },
-  { label: 'Shipping Instruction', to: '/si', icon: 'ship' },
+  { label: 'Shipping Instruction', icon: 'ship', children: [{ label: 'Daftar & Buat SI', to: '/si' }, { label: 'SI dari Dokumen (upload B/L)', to: '/si/dari-dokumen' }] },
   { label: 'Kualitas', icon: 'lab', children: [{ label: 'Home Kualitas', to: '/kualitas/home' }, { label: 'All Shipment', to: '/kualitas/shipment' }, { label: 'Umpire and Rejection', to: '/kualitas/umpire' }, { label: 'Evaluasi Mitra (PDF)', to: '/kualitas/evaluasi' }] },
   { label: 'ODS Transport', to: '/ods-transport', icon: 'wallet' },
   { label: 'ODS Batubara', to: '/ods-batubara', icon: 'coins' },
@@ -39,4 +39,5 @@ export const bisaKualitas = (u?: { id: string; nama?: string } | null) => boleh(
 export const bisaRiwayat = (u?: { id: string; nama?: string } | null) => boleh('riwayat', u)
 const MENU_PERAN: Record<string, Peran> = { 'ODS Transport': 'odsTransport', 'ODS Batubara': 'odsBatubara', 'Marine Tracking': 'marine' }
 export const navFor = (admin: boolean, kualitas = false, u?: { id: string; nama?: string } | null) => NAV.filter(n => (admin || n.label !== 'Data') && (kualitas || n.label !== 'Kualitas') && (!MENU_PERAN[n.label] || !u || boleh(MENU_PERAN[n.label], u)))
+  .map(n => n.label === 'Shipping Instruction' && u && !boleh('buatSI', u) ? { ...n, children: n.children?.filter(c => c.to !== '/si/dari-dokumen') } : n)
   .map(n => n.label === 'Data' ? { ...n, children: [{ label: 'Setelan', to: '/setelan' }, ...(n.children ?? []).slice(0, 2), { label: 'Hak Akses', to: '/hak-akses' }, ...(u && boleh('riwayat', u) ? [{ label: 'Riwayat Perubahan', to: '/riwayat' }] : []), ...(n.children ?? []).slice(2)] } : n)
