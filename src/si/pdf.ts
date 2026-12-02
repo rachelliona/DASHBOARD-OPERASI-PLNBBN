@@ -7,7 +7,8 @@ export function barisSurat(s: SI): [string, string][] {
   r.push(['Shipper', [s.mitra, 'PT PLN Batubara Niaga'].filter(Boolean).join(' QQ ')])
   if (!fr) { r.push(['Kontrak PJBB', s.kontrak || '-']); r.push(['Metode Pasokan', s.skema]) }
   r.push(['Charterer', 'PT PLN Batubara Niaga'], ['Consignee', s.consignee || s.pltu || '-'], ['Notify Address', s.notify || '-'], ['Komoditi', 'Steam Coal'], ['Sumber Tambang', s.tambang || '-'])
-  r.push(['Jumlah Barang', s.volume != null ? `${s.volume} Ton atau sesuai draught` : '-'])
+  if (s.bib) r.push(['Tropical Draft', s.tropical != null ? `${s.tropical} Ton` : '-'])
+  r.push(['Jumlah Barang', s.volume != null ? `${s.volume} Ton${s.bib ? ' ±10%' : ''} atau sesuai draught` : '-'])
   r.push(['Nama Kapal/Tongkang', s.kapal ? `${s.kapal} or subs${s.moda ? ` (${/ft|vessel/i.test(s.moda) ? s.moda : s.moda})` : ''}` : '-'])
   r.push(['Pelabuhan Muat', s.muat || '-'], ['Laycan', rentangId(s.laycanMulai, s.laycanSelesai) || s.laycanTeks || '-'])
   r.push([fr ? 'ETA PLTU' : 'ETA Pelabuhan Bongkar', rentangId(s.etaMulai, s.etaSelesai) || s.etaTeks || '-'], [fr ? 'PLTU Bongkar' : 'Pelabuhan Bongkar', s.bongkar || pelabuhanBongkar(s.pltu, s.notify, s.consignee) || '-'])
