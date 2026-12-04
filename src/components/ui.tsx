@@ -1,3 +1,4 @@
+import { CloudOff, Inbox } from 'lucide-react'
 import { ReactNode, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../store'
@@ -14,8 +15,8 @@ export const Empty = ({ text = 'Data Belum Tersedia', hint }: { text?: string; h
   const { status, bulanAktif, asOf, snapState } = useStore(); const { user } = useAuth(); const adm = isAdmin(user); const s = asOf ? snapState : status[bulanAktif]?.state; const dflt = text === 'Data Belum Tersedia'
   const loading = dflt && (asOf ? s.startsWith('Memuat') : (!s || s.startsWith('Memuat'))); const failed = dflt && (asOf ? s.startsWith('Gagal') : s === 'Gagal Diakses')
   if (loading) return <div role="status"><p className="sr-only">Memuat Data…</p><Skeleton /></div>
-  return <Card><div className="text-center py-8"><p className="text-sm font-semibold text-[#e6b457]">{failed ? 'Gagal Mengambil Data' : text}</p>
-    {!loading && <p className="text-xs text-slate-400 mt-1">{hint ?? (adm ? 'Muat ulang halaman atau impor CSV di' : 'Muat ulang halaman.')}{adm && <> <Link className="text-[#e6b457] underline" to="/sumber-data">Sumber Data dan Kualitas Data</Link>.</>}</p>}</div></Card>
+  return <Card><div className="empty-st"><span className="empty-ic">{failed ? <CloudOff size={22} /> : <Inbox size={22} />}</span><p className="empty-t">{failed ? 'Gagal mengambil data' : text}</p>
+    {!loading && <p className="empty-h">{hint ?? (adm ? 'Muat ulang halaman atau impor CSV di' : 'Muat ulang halaman.')}{adm && <> <Link className="text-[#e6b457] underline" to="/sumber-data">Sumber Data dan Kualitas Data</Link>.</>}</p>}</div></Card>
 }
 /** Angka KPI berhitung naik saat tampil; teks non-angka ditampilkan apa adanya. */
 function Anim({ v }: { v: string }) {
@@ -34,3 +35,6 @@ export const RegionChip = ({ label, color, on, onClick }: { label: string; color
 export const Skeleton = ({ rows = 3 }: { rows?: number }) => <div className="space-y-3" aria-busy="true" aria-label="Memuat data"><div className="grid grid-cols-2 md:grid-cols-4 gap-2">{[0, 1, 2, 3].map(i => <div key={i} className="skel h-[78px] rounded-2xl" />)}</div>{Array.from({ length: rows }, (_, i) => <div key={i} className="skel h-24 rounded-2xl" />)}</div>
 export const Btn = (p: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} className={'btn rounded-lg font-medium disabled:opacity-40 px-3 py-1 text-xs ' + (p.className ?? '')} />
 export const Bar = ({ pct, color }: { pct: number | null; color: string }) => <div className="h-2 rounded-full bg-white/10 overflow-hidden"><div style={{ width: `${Math.min(100, Math.max(0, pct ?? 0))}%`, background: `linear-gradient(90deg, ${color}66, ${color})`, boxShadow: `0 0 10px ${color}77`, animation: 'grow .9s cubic-bezier(.2,.8,.2,1) both' }} className="h-full rounded-full" /></div>
+
+/** Kotak gagal memuat: ikon + pesan + saran, rata tengah. */
+export const ErrBox = ({ msg, onRetry }: { msg: string; onRetry?: () => void }) => <Card><div className="empty-st"><span className="empty-ic err"><CloudOff size={22} /></span><p className="empty-t">Data belum bisa dimuat</p><p className="empty-h">{msg}</p>{onRetry && <button className="pbtn mt-3" onClick={onRetry}>Coba lagi</button>}</div></Card>

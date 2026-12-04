@@ -1221,4 +1221,21 @@ main table tbody tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transpare
 .kpi-l::before{margin-top:4px}
 .side-cap{letter-spacing:.02em!important;font-weight:500}
 .rhead{align-items:flex-end}
-.phead-r,.rhead>div:last-child{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.phead-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* keadaan kosong / gagal: rata tengah, jelas */
+.empty-st{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 16px;gap:4px}
+.empty-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px;background:color-mix(in srgb,var(--ac) 14%,var(--s1));color:var(--ac)}
+.empty-ic.err{background:color-mix(in srgb,#e5484d 14%,var(--s1));color:#ff8b8f}
+.empty-t{font-size:15px;font-weight:700;color:var(--text)}
+.empty-h{font-size:13px;color:var(--t2);max-width:56ch}
+.empty-h a{color:var(--ac)}
+/* tombol kecil berdampingan: tinggi sama */
+.phead-r>*,.rhead .phead-r button,.rhead .phead-r a{min-height:32px}
+.phead-r .badge{height:32px;display:inline-flex;align-items:center;padding:0 12px!important;font-size:12px}
+/* angka & teks di sel tabel rata tengah vertikal */
+main table td{vertical-align:middle}
+/* kontrol form: tinggi seragam 36px, teks 13px */
+@media (min-width:768px){main select,main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:36px;font-size:13px;padding:6px 10px}}
+main .btn{min-height:32px;padding:6px 14px!important;font-size:13px!important;border-radius:8px!important;font-weight:600}
+main .fchip{min-height:30px}
+main .badge{min-height:24px}

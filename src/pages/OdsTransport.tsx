@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Wallet } from 'lucide-react'
-import { Btn, Card, Kpi, PageHead } from '../components/ui'
+import { Btn, Card, Kpi, PageHead, ErrBox } from '../components/ui'
 import { useDetail } from '../components/Detail'
 import { BilahCari, TabelCari, useCariUrut } from '../components/TabelCari'
 import { useAuth } from '../auth'
@@ -89,7 +89,7 @@ export function OdsView({ cfg }: { cfg: OdsCfg }) {
   return <div className="space-y-4" style={{ ['--ods-ac' as any]: AC, ['--ods-o1' as any]: W.o1, ['--ods-o2' as any]: W.o2 }}>
     <PageHead icon={Wallet} color={AC} title={cfg.judul} sub={cfg.sub}
       right={<div className="flex items-center gap-2 flex-wrap">{d && <span className="text-[11px] text-slate-400">{d.stale ? 'Memperbarui… ' : ''}Data {new Date(d.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}<Btn onClick={() => muat(true)} disabled={d?.stale}>Muat ulang</Btn>{bisaSheet && <a className="pbtn" href={cfg.link} target="_blank" rel="noreferrer">Buka sheet ↗</a>}</div>} />
-    {err && <Card><p className="text-xs text-amber-300">Gagal memuat sheet: {err}</p></Card>}{!d && !err && <Card><p className="text-xs text-slate-400">Memuat data hutang dari Google Sheet…</p></Card>}
+    {err && <ErrBox msg={err} />}{!d && !err && <Card><p className="text-xs text-slate-400">Memuat data hutang dari Google Sheet…</p></Card>}
     {v && <>
       <section className="ods-hero2">
         <div className="ods-h-l"><div className="ods-hero-l">Total hutang keseluruhan</div><button type="button" onClick={totalPopup} className="text-left block ods-click"><div className="ods-hero-v num">{rpM(v.T)}</div><div className="ods-hero-s num">{rpF(v.T)} · klik untuk ringkasan</div></button>
