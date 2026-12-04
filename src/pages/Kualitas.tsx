@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, ReactNode } from 'react'
 import Map3D from '../components/map/Map3D'
 import { regionOf } from '../domain/monthly'
 import { LayoutDashboard, Table2, ShieldAlert, FileText } from 'lucide-react'
-import { Btn, Card, Kpi, PageHead, ErrBox } from '../components/ui'
+import { Btn, Card, Kpi, PageHead } from '../components/ui'
 import { useDetail } from '../components/Detail'
 import { SOURCES } from '../config/sources'
 import { cachedSheet, freshSheet } from '../domain/sheetCache'
@@ -175,7 +175,7 @@ export default function Kualitas({ tab }: { tab: TabK }) {
   return <div className="space-y-4 kq">
     <PageHead title="Monitoring Kualitas Batubara" sub={<>Sumber: spreadsheet Data Kualitas Batubara All Shipment 2026 + tab Data Reject dan Typical · reject = COA bongkar melewati batas reject mitra (GCV &lt; min, TM/Ash/TS &gt; maks) · CoA bongkar dinilai siap bila terisi, jendela pengisian H-2 s.d. H+7 dari selesai bongkar</>} right={<div className="flex items-center gap-2">{d && <span className="text-[11px] text-slate-400">{d.stale ? <><i className="pulse inline-block mr-1" />Memperbarui… (tampil data tersimpan {new Date(d.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })})</> : `Data ${new Date(d.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}</span>}<Btn onClick={reload} disabled={d?.stale}>Muat ulang</Btn></div>} />
     <div className="vsw" role="tablist" aria-label="Pilih tampilan kualitas">{([['home', 'Home', LayoutDashboard], ['shipment', 'All Shipment', Table2], ['umpire', 'Umpire and Rejection', ShieldAlert], ['evaluasi', 'Evaluasi Mitra (PDF)', FileText]] as [TabK, string, any][]).map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => { location.hash = '#/kualitas/' + k }} className={'vsw-b' + (tab === k ? ' on' : '')}><I size={16} /><span>{l}</span></button>)}</div>
-    {err && <ErrBox msg={err} />}{!d && !err && tab !== 'evaluasi' && <Card><p className="text-xs text-slate-400">Memuat data kualitas dari Google Sheet… pembukaan pertama bisa ±10 detik, berikutnya langsung tampil dari data tersimpan.</p></Card>}{filt}
+    {err && <Card><p className="text-xs text-amber-300">Gagal memuat data: {err}</p></Card>}{!d && !err && tab !== 'evaluasi' && <Card><p className="text-xs text-slate-400">Memuat data kualitas dari Google Sheet… pembukaan pertama bisa ±10 detik, berikutnya langsung tampil dari data tersimpan.</p></Card>}{filt}
     {d && tab === 'home' && <>
       <div className="grid lg:grid-cols-3 gap-3">
         <Card title="Penilaian Mutu" right={<span className="text-[11px] text-slate-400">CoA bongkar vs batas penolakan</span>}>
