@@ -25,7 +25,7 @@ export default function Analisis() {
   const info = (k: G) => { const l = by(k); const mx = Math.max(0, ...l.filter(i => !i.id.startsWith('q-')).map(i => i.hari ?? 0)); return { n: l.length, tinggi: l.filter(i => i.sev === 'tinggi').length, mx } }
   const chip = (i: Insight) => i.id.startsWith('q-') ? `${i.hari} kapal` : i.hari != null ? (i.id.startsWith('eta-') ? '+' : '') + f1(i.hari) + ' hari' : ''
   return <>
-    <PageHead icon={Brain} color="#a78bfa" title="Analisis" month={b} sub="Per shipment: telat dari ETA, lama muat, tiba tapi belum bongkar, dan lama bongkar — lengkap dengan dugaan penyebab dan tindak lanjut." />
+    <PageHead icon={Brain} color="#a78bfa" title="Analisis" month={`${b} 2026`} sub="Per shipment: telat dari ETA, lama muat, tiba tapi belum bongkar, dan lama bongkar — lengkap dengan dugaan penyebab dan tindak lanjut." />
     {bar}
     <div className="flex flex-wrap items-center gap-2 mb-3 text-xs no-print">{cmpUi}<select aria-label="Wilayah" value={reg} onChange={e => { setReg(e.target.value); setLim(10) }}><option value="">Semua wilayah</option>{REGIONS.map(r => <option key={r}>{r}</option>)}</select></div>
     <div className="an-tabs">{GR.map(x => { const i = info(x.k); const Ic = x.icon; return <button key={x.k} className={'an-tab' + (g === x.k ? ' on' : '')} style={{ ['--c' as any]: x.c }} onClick={() => { setG(x.k); setLim(10); setOpen(null) }}>

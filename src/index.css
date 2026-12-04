@@ -1239,3 +1239,13 @@ main table td{vertical-align:middle}
 main .btn{min-height:32px;padding:6px 14px!important;font-size:13px!important;border-radius:8px!important;font-weight:600}
 main .fchip{min-height:30px}
 main .badge{min-height:24px}
+/* tombol aksi SI: tombol utama (Revisi) tetap terbaca */
+.si-aksi button.on{background:var(--ac)!important;color:var(--ac-ink)!important;border-color:transparent!important}
+.si-aksi button{display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+/* tab halaman: aktif selalu emas (seragam di semua halaman) */
+.dtabs button.on,html[data-theme=light] .dtabs button.on{background:var(--ac)!important;color:var(--ac-ink)!important;font-weight:700}
+.vsw-b.on{background:var(--ac)!important;color:var(--ac-ink)!important}
+/* kepala tabel: rata kiri default; perataan disamakan dengan isi kolom lewat skrip (data-al) */
+main table thead th{text-align:left!important}
+main table thead th[data-al=right]{text-align:right!important}
+main table thead th[data-al=center]{text-align:center!important}
