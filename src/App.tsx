@@ -42,13 +42,11 @@ import BuatHash from './pages/BuatHash'
 import DateSelector from './components/DateSelector'
 import Palette from './components/Palette'
 import NotifBell from './components/NotifBell'
-import Megabar from './components/Megabar'
 import { useAuth } from './auth'
 import { navFor, isAdmin, bisaKualitas, DATA_SHEETS, NavItem } from './config/nav'
 import { fmtDate } from './domain/format'
 import { setTheme, useTheme } from './theme'
 import { InstallBanner, MobileMenu, PullToRefresh, Splash, usePageTitle } from './components/MobileApp'
-import { WelcomePopup } from './components/WelcomePopup'
 import { Moon, RefreshCw, Settings, Sun } from 'lucide-react'
 const TABS: [string, string, any][] = [['/', 'Ringkasan', LayoutDashboard], ['/peta', 'Peta', MapIcon], ['/laporan/harian', 'Laporan', FileText], ['/kontrak', 'Kontrak', FileSignature]]
 const ICON: Record<string, any> = { dash: LayoutDashboard, map: MapIcon, file: FileText, activity: Activity, users: Users, db: Database, contract: FileSignature, report: ClipboardList, ship: Ship, lab: FlaskConical, wallet: Wallet, coins: Coins, anchor: Anchor }
@@ -87,7 +85,7 @@ export default function App() {
     <nav data-rail={rail} className={'no-print sidebar shrink-0 p-3 overflow-y-auto fixed inset-y-0 left-0 z-50 w-[19rem] transition-[transform,width] duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 ' + (rail ? 'lg:w-[84px]' : 'lg:w-[17rem]') + (drawer ? ' translate-x-0' : ' -translate-x-full')}>
       <div className="side-head"><Link to="/" aria-label="Ke beranda" className="logo-plate" style={{ display: 'block' }} onClick={() => setDrawer(false)}><Img cls="logo-full" /><Img mark cls="logo-mark" /></Link>
         <button aria-label="Tutup menu" className="absolute right-2 top-2 p-2 lg:hidden" onClick={() => setDrawer(false)}><X size={18} /></button></div>
-      <div className="side-cap lbl"><i />Dashboard Operasi</div>
+      <div className="side-cap lbl">Dashboard operasi</div>
       {navFor(isAdmin(user), bisaKualitas(user), user).map(i => <Item key={i.label} item={i} depth={0} rail={rail} onExpand={() => toggleRail(false)} />)}
       {inst && <button onClick={async () => { inst.prompt(); await inst.userChoice; setInst(null) }} className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl border border-[#e6b457]/50 bg-[#e6b457]/10 py-2 text-xs text-[#f2c76b]"><Download size={14} />Pasang sebagai aplikasi</button>}
       <div className="side-foot"><div className="avatar" aria-hidden>{(user.nama || '?').trim().charAt(0).toUpperCase()}</div><div className="min-w-0 lbl"><div className="text-xs font-semibold truncate">{user.nama}</div><div className="text-[10px] text-emerald-300 flex items-center gap-1"><i className="pulse" />Terhubung</div></div><button onClick={logout} aria-label="Keluar" title="Keluar" className="ml-auto p-2 rounded-lg hover:bg-white/10 text-slate-300 lbl"><LogOut size={15} /></button></div>
@@ -103,7 +101,6 @@ export default function App() {
         <div className="flex items-center gap-2 mt-2 lg:hidden overflow-x-auto no-scrollbar"><DateSelector />
           {asOf ? <span className="badge past">◷ Data per {fmtDate(asOf)}</span> : <span className="badge live"><i className="pulse" />Langsung · {last ?? 'memuat…'}</span>}</div>
       </header>
-      <Megabar />
       <div key={pathname} className="route-bar no-print" />
       <div key={'p' + pathname} className="p-3 md:p-4 lg:p-6 page page-in pb-24 lg:pb-8"><Routes>
         <Route path="/" element={<Ringkasan />} /><Route path="/peta" element={<Peta />} />
@@ -113,6 +110,6 @@ export default function App() {
         <Route path="/sheet/:name" element={<SheetGuard admin={isAdmin(user)} />} /><Route path="/sumber-data" element={isAdmin(user) ? <Sumber /> : <Navigate to="/" replace />} /><Route path="/pengaturan" element={isAdmin(user) ? <Pengaturan /> : <Navigate to="/" replace />} />
       </Routes></div></main>
     <FoldInit /><Palette open={pal} onClose={() => setPal(false)} />
-    <MobileMenu open={sheet} onClose={() => setSheet(false)} nav={navFor(isAdmin(user), bisaKualitas(user), user)} user={user} onLogout={logout} onSearch={() => setPal(true)} /><InstallBanner /><PullToRefresh /><Splash /><WelcomePopup user={user} />
+    <MobileMenu open={sheet} onClose={() => setSheet(false)} nav={navFor(isAdmin(user), bisaKualitas(user), user)} user={user} onLogout={logout} onSearch={() => setPal(true)} /><InstallBanner /><PullToRefresh /><Splash />
     <nav className="no-print tabbar lg:hidden" aria-label="Menu utama">{TABS.map(([to, l, Ic]) => <NavLink key={to} to={to} end onClick={() => { try { navigator.vibrate?.(6) } catch { /* abaikan */ } }} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}><i className="tab-ic"><Ic size={20} /></i><span>{l}</span></NavLink>)}<button className={'tab' + (sheet ? ' active' : '')} onClick={() => setSheet(true)}><i className="tab-ic"><Menu size={20} /></i><span>Menu</span></button></nav></div>
 }
