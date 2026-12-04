@@ -1084,13 +1084,10 @@ main *:not(.spin-r):not(.skel):not(.leaflet-marker-icon):not(.leaflet-zoom-anima
 .kpi:hover,.stile:hover,section.rounded-xl:hover,.navitem:hover,.mega-tile:hover,.fchip:hover,.mega-card:hover,.logo-plate:hover,.bg-\[\var\(--s1\)\]:hover{transform:none!important}
 button,a,.fchip,.pbtn,.theme-btn,.navitem{transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease),transform .15s var(--ease)!important}
 /* huruf: sentence case, bobot 400–600, angka tabular */
-main *,.sidebar *,.topbar *{text-transform:none!important;letter-spacing:normal}
+main *,.sidebar *,.topbar *{text-transform:none!important}
 .num,.kpi-v,.stile-v,td.n,.dlg-stat b{font-variant-numeric:tabular-nums}
-.font-bold,.font-extrabold,.font-black{font-weight:600!important}
-main h1,main h2,main h3,main b,main strong,.rhead-t,.gcard-t,.stile-v,.phead h1{font-weight:500}
-main b,main strong{font-weight:600}
-.rhead-t{font-size:30px!important;line-height:1.15;letter-spacing:-.01em!important;font-weight:500!important}
-.rhead-m{font-size:14px;font-weight:500;color:var(--t2)!important}
+.rhead-t{font-size:clamp(28px,3vw,36px)!important;line-height:1.1;letter-spacing:-.015em!important;font-weight:800!important}
+.rhead-m{font-size:15px;font-weight:600;color:var(--t2)!important}
 .rhead-s{font-size:13px;color:var(--t2)}
 .gcard-t{font-size:14px;color:var(--text)!important}
 .side-cap{font-size:12px;color:var(--t3);margin:16px 12px 8px}.side-cap i{display:none}
@@ -1099,14 +1096,14 @@ main b,main strong{font-weight:600}
 .gcard,.pcard,.hero,.rhero,.phead,.stile,.dlg-stat,section.rounded-xl,.bg-\[\var\(--s1\)\],.side-foot,.hl{background:var(--s1)!important;border:1px solid var(--hair)!important}
 .gcard{border-radius:14px;padding:20px}
 .phead{border-radius:14px}.phead-ic,.stile-ic{background:var(--s2)!important;border:1px solid var(--hair)!important;color:var(--t2)!important}
-.stile{border-radius:14px}.stile-wm{display:none}.stile-v{font-weight:500!important}
+.stile{border-radius:14px}.stile-wm{display:none}.stile-v{font-weight:800!important}
 .hl{border-left:2px solid var(--hc)!important}.hl-t{font-weight:600;font-size:12px}
 .border-white\/10{border-color:var(--hair)}
 .rounded-xl{border-radius:12px}.rounded-2xl{border-radius:14px}
 /* KPI: angka saja, tanpa warna per kartu */
 .kpi{background:var(--s1)!important;border:1px solid var(--hair)!important;border-top:1px solid var(--hair)!important;border-radius:12px!important;padding:16px!important}
 .kpi-l{font-size:12px;line-height:16px;color:var(--t2)}
-.kpi-v{font-size:28px;font-weight:500;line-height:1;margin-top:8px;letter-spacing:-.01em}
+.kpi-v{font-size:28px;font-weight:700;line-height:1;margin-top:8px;letter-spacing:-.01em}
 .kpi-v span{font-size:12px!important;color:var(--t3)!important;font-weight:400}
 .kpi-click{cursor:pointer}.kpi-click:hover{border-color:rgba(var(--ink),.16)!important}
 .kpi-more{color:var(--t3)!important}
@@ -1119,12 +1116,12 @@ main b,main strong{font-weight:600}
 .navitem.active{background:var(--s2)!important;color:var(--text)!important}
 .navitem.active::before{width:2px;top:9px;bottom:9px;background:var(--ac)}
 .navitem.active .nav-ic,.navitem.grp.text-\[\#f2c76b\] .nav-ic{color:var(--ac)}
-.navitem.grp{font-weight:500!important}.navitem.grp.text-\[\#f2c76b\]{color:var(--text)!important}
+.navitem.grp{font-weight:600!important}.navitem.grp.text-\[\#f2c76b\]{color:var(--text)!important}
 .nav-ic{color:var(--t3)}
-.avatar{background:var(--s2)!important;color:var(--text)!important;border:1px solid var(--hair);font-weight:500}
+.avatar{background:var(--s2)!important;color:var(--text)!important;border:1px solid var(--hair);font-weight:700}
 .rail-toggle{border-style:solid!important;border-color:var(--hair)!important}
 .topbar{background:var(--pg)!important;backdrop-filter:none!important;border-bottom:1px solid var(--hair)!important}
-.topbar h1{font-weight:500!important}
+.topbar h1{font-weight:700!important}
 .theme-btn,.top-search,.rhead-y{background:var(--s1)!important;border:1px solid var(--hair)!important;border-radius:8px!important}
 .theme-btn:hover,.top-search:hover{background:var(--s2)!important}
 .top-search kbd{font-family:ui-monospace,Menlo,monospace;border-color:var(--hair);color:var(--t3)}
@@ -1134,16 +1131,16 @@ main b,main strong{font-weight:600}
 .badge.live .pulse{background:#4cc38a!important;color:#4cc38a}
 .pulse{animation:none!important;box-shadow:none!important}
 /* tombol & chip: satu aksen, tanpa pil menyala */
-.fchip{--c:var(--ac);border-radius:8px!important;border:1px solid var(--hair)!important;background:var(--s1)!important;color:var(--text)!important;font-weight:400}
+.fchip{--c:var(--ac);border-radius:8px!important;border:1px solid var(--hair)!important;background:var(--s1)!important;color:var(--text)!important;font-weight:500}
 .fchip:hover{background:var(--s2)!important}
-.fchip.on,html[data-theme=light] .fchip.on{background:var(--ac)!important;color:var(--ac-ink)!important;border-color:transparent!important;font-weight:500!important}
-.pbtn{border-radius:8px!important;border:1px solid var(--hair)!important;background:var(--s1)!important;font-weight:500}
+.fchip.on,html[data-theme=light] .fchip.on{background:var(--ac)!important;color:var(--ac-ink)!important;border-color:transparent!important;font-weight:700!important}
+.pbtn{border-radius:8px!important;border:1px solid var(--hair)!important;background:var(--s1)!important;font-weight:600}
 .pbtn:hover{background:var(--s2)!important;border-color:rgba(var(--ink),.16)!important}
 main select,main input:not([type=checkbox]):not([type=radio]),main textarea{border-radius:8px!important;border-color:var(--hair)!important;background:var(--s1)!important}
 main select:focus,main input:focus,main textarea:focus{border-color:var(--ac)!important}
 :focus-visible{outline:2px solid var(--ac)}
 /* tabel */
-th,.thd th{color:var(--t2)!important;font-weight:500!important;font-size:12px!important}
+th,.thd th{color:var(--t2)!important;font-weight:600!important;font-size:12px!important}
 tbody tr:hover td{background:rgba(var(--ink),.03)}
 /* dialog */
 .dlg-modal,.dlg-drawer{background:var(--s1)!important;border:1px solid var(--hair)!important}
@@ -1153,17 +1150,75 @@ tbody tr:hover td{background:rgba(var(--ink),.03)}
 .datebtn{border-radius:8px!important;background:var(--s1)!important;border:1px solid var(--hair)!important}
 /* judul kartu & kepala tabel: tenang */
 .gcard-h,html[data-theme=light] .gcard-h{margin:0 0 16px!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important}
-.gcard-h .gcard-t,html[data-theme=light] .gcard-h .gcard-t{font-size:15px!important;font-weight:500!important;color:var(--text)!important}
+.gcard-h .gcard-t,html[data-theme=light] .gcard-h .gcard-t{font-size:15px!important;font-weight:700!important;color:var(--text)!important}
 .gcard-t::before{display:none!important}
 .thd,html[data-theme=light] .thd{background:var(--s1)!important}
-.thd th,html[data-theme=light] .thd th{background:var(--s1)!important;border-bottom:1px solid var(--hair)!important;border-right:0!important;color:var(--t2)!important;font-weight:500!important;font-size:12px!important;padding:10px 12px!important}
+.thd th,html[data-theme=light] .thd th{background:var(--s1)!important;border-bottom:1px solid var(--hair)!important;border-right:0!important;color:var(--t2)!important;font-weight:600!important;font-size:12px!important;padding:10px 12px!important}
 .dtabs{border-radius:10px!important;border:1px solid var(--hair)!important;padding:4px!important;gap:2px!important}
-.si-aksi button{border-color:var(--hair)!important;background:var(--s1)!important;font-weight:500}
+.si-aksi button{border-color:var(--hair)!important;background:var(--s1)!important;font-weight:600}
 .si-aksi button svg{display:inline}
 /* ukuran tombol utama halaman */
-.phead-r .fchip,.rhead .fchip{font-size:14px!important;font-weight:500!important;padding:8px 16px!important;border-radius:8px!important;height:40px}
+.phead-r .fchip,.rhead .fchip{font-size:14px!important;font-weight:700!important;padding:8px 16px!important;border-radius:8px!important;height:40px}
 /* semua kepala tabel: satu gaya netral */
-main table thead th,main .dt th,main .tbl-si th,html[data-theme=light] main table thead th{background:var(--s1)!important;border-bottom:1px solid var(--hair)!important;border-right:0!important;color:var(--t2)!important;font-weight:500!important;font-size:12px!important;letter-spacing:0!important}
+main table thead th,main .dt th,main .tbl-si th,html[data-theme=light] main table thead th{background:var(--s1)!important;border-bottom:1px solid var(--hair)!important;border-right:0!important;color:var(--t2)!important;font-weight:600!important;font-size:12px!important;letter-spacing:0!important}
 main table thead tr{background:none!important}
 main table td{border-color:var(--hair)}
 main .tbl-si2 thead tr>th:last-child,html[data-theme=light] main .tbl-si2 thead tr>th:last-child{background:var(--s1)!important}
+
+/* ================= v165 · warna lebih hidup, tetap tenang =================
+   Dunia: ruang kontrol pelabuhan batubara malam hari. Netral hangat, lampu emas, warna dipakai saat ada arti. */
+:root{--s0:#0e0d0c;--pg:#131210;--s1:#1a1916;--s2:#25231f;--text:#efe9de;--t2:#aaa398;--t3:#8a847a;--hair:rgba(239,233,222,.08);--ink:239,233,222}
+html[data-theme=light]{--s0:#f3efe7;--pg:#f7f4ee;--s1:#fdfbf7;--s2:#efe9df;--text:#1f1b16;--t2:#5e554a;--t3:#7b7266;--hair:rgba(31,27,22,.09);--ink:31,27,22}
+/* lampu kerja: cahaya emas tipis di atas halaman (satu sumber, tidak bergerak) */
+main{background:radial-gradient(900px 260px at 70% -80px,rgba(230,180,87,.10),transparent 70%) no-repeat}
+html[data-theme=light] main{background:radial-gradient(900px 260px at 70% -80px,rgba(214,150,30,.14),transparent 70%) no-repeat}
+/* judul halaman: garis emas pendek sebagai tanda tangan */
+.rhead-t{position:relative;padding-top:14px}
+.rhead-t::before{content:"";position:absolute;left:0;top:0;width:32px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 40%,#e5484d))}
+.rhead-m{color:var(--ac)!important;font-weight:500}
+/* sidebar: menu aktif terasa hangat */
+.navitem.active{background:color-mix(in srgb,var(--ac) 14%,var(--s1))!important;color:var(--text)!important}
+.navitem.active .nav-ic{color:var(--ac)!important}
+.navitem.grp.text-\[\#f2c76b\] .nav-ic{color:var(--ac)!important}
+.logo-plate{border:1px solid var(--hair)}
+.avatar{background:color-mix(in srgb,var(--ac) 22%,var(--s1))!important;color:var(--ac)!important;border-color:color-mix(in srgb,var(--ac) 35%,transparent)!important}
+/* KPI: warna artinya (hijau tepat waktu, merah telat, dst.) tampil di titik + angka */
+.kpi{position:relative;overflow:hidden}
+.kpi-l{display:flex;align-items:center;gap:8px}
+.kpi-l::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac,#e6b457)}
+.kpi[style*="#2a2f3a"] .kpi-l::before{background:var(--t3)}
+.kpi-v{color:color-mix(in srgb,var(--ac,#e6b457) 30%,var(--text))}
+.kpi[style*="#2a2f3a"] .kpi-v{color:var(--text)}
+.kpi::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--ac,#e6b457);opacity:.55}
+.kpi[style*="#2a2f3a"]::after{display:none}
+.kpi-click:hover{border-color:color-mix(in srgb,var(--ac) 45%,transparent)!important;background:color-mix(in srgb,var(--ac) 5%,var(--s1))!important}
+/* kartu: judul dengan titik emas, hover menghangat */
+.gcard-h .gcard-t{display:flex!important;align-items:center;gap:8px}
+.gcard-h .gcard-t::before{display:block!important;content:"";width:6px!important;height:6px!important;border-radius:50%;background:var(--ac);flex:none}
+.gcard{transition:border-color .18s var(--ease)}
+.gcard:hover{border-color:rgba(var(--ink),.14)!important}
+/* tab & chip aktif */
+.dtabs .on,.dtabs [aria-selected=true]{box-shadow:none}
+.fchip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 100%,#fff 12%),var(--ac))!important}
+/* tombol utama punya kilau atas tipis (bukan glow) */
+.fchip.on,.pbtn.on{border:1px solid color-mix(in srgb,var(--ac) 70%,#000)!important}
+/* topbar */
+.topbar{background:color-mix(in srgb,var(--pg) 92%,transparent)!important;backdrop-filter:blur(12px)!important}
+.badge.live{color:#4cc38a!important;border-color:rgba(76,195,138,.3)!important;background:rgba(76,195,138,.08)!important}
+/* tabel: baris belang tipis + hover emas sangat halus */
+main table tbody tr:nth-child(even) td{background:rgba(var(--ink),.02)}
+main table tbody tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transparent)!important}
+/* kotak info/peringatan kuning tetap jelas */
+::selection{background:color-mix(in srgb,var(--ac) 40%,transparent)}
+
+/* v165: bobot huruf kembali seperti semula (judul & angka tebal) */
+.kpi-l{font-weight:500}
+.dlg-back{backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important;background:rgba(8,7,6,.45)!important}html[data-theme=light] .dlg-back{background:rgba(31,27,22,.22)!important}
+.fixed.inset-0.backdrop-blur-sm{backdrop-filter:blur(3px)!important}
+/* penataan: label KPI rata, angka sejajar satu garis dalam satu baris kartu */
+.kpi{display:flex;flex-direction:column}
+.kpi-l{min-height:32px;align-items:flex-start;line-height:16px}
+.kpi-l::before{margin-top:4px}
+.side-cap{letter-spacing:.02em!important;font-weight:500}
+.rhead{align-items:flex-end}
+.phead-r,.rhead>div:last-child{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
