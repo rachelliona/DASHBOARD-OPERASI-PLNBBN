@@ -1,0 +1,9 @@
+{
+  "_catatan": "Koreksi yang tetap dipakai walau database dibangun ulang dari Excel. Kunci = nama PLTU persis seperti di sheet PLTU.",
+  "pltu": {
+    "DUKS PLTU Jeneponto, Sulawesi Selatan": {
+      "consignee": "PT Bosowa Energi\nGedung EightyEight@Kasablanka, Tower A Lantai 26 Unit D\nJl. Casablanca Kav. 88, Menteng Dalam, Tebet\nJakarta Selatan",
+      "notify": "PT Bosowa Energi\nGedung EightyEight@Kasablanka, Tower A Lantai 26 Unit D\nJl. Casablanca Kav. 88, Menteng Dalam, Tebet\nJakarta Selatan"
+    }
+  }
+}

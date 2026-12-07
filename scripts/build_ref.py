@@ -35,5 +35,13 @@ for r in wb['Sheet1'].iter_rows(min_row=2, values_only=True):
     if m and t: pj[f'{m.lower()}|{t.lower()}'][j] += 1
 od = lambda d: {k: [j for j, _ in c.most_common()] for k, c in sorted(d.items())}
 ref['tambangJetty'], ref['mitraJetty'], ref['pairJetty'] = od(tj), od(mj), od(pj)
+# koreksi manual yang tetap berlaku (scripts/ref_override.json)
+import os
+ov_p = os.path.join(os.path.dirname(__file__), 'ref_override.json')
+if os.path.exists(ov_p):
+    ov = json.load(open(ov_p))
+    for p in ref['pltu']:
+        o = ov.get('pltu', {}).get(p[0])
+        if o: p[1] = o.get('consignee', p[1]); p[2] = o.get('notify', p[2])
 json.dump(ref, open(out, 'w'), ensure_ascii=False)
 print({k: len(v) for k, v in ref.items()})
