@@ -32,3 +32,5 @@ describe('B/L Bhumi Jati (OCR)', () => {
     expect(isi.mitra).toMatch(/PRIMA MULTI MINERAL/i); expect(isi.kapal).toBe('MV LUMOSO SAYANG'); expect(isi.muat).toMatch(/Taboneo/); expect(isi.pltu).toMatch(/Tanjung Jati B/); expect(isi.volume).toBe(78000)
   })
 })
+import { pilihJam } from '../domain/snapshot'
+describe('pilihJam', () => { it('terdekat tidak melewati', () => { const d = ['07:20', '08:21', '09:20', '10:22']; expect(pilihJam(d, '09:47')).toBe('09:20'); expect(pilihJam(d, '08:21')).toBe('08:21'); expect(pilihJam(d, '06:00')).toBe(null); expect(pilihJam([], '10:00')).toBe(null) }) })

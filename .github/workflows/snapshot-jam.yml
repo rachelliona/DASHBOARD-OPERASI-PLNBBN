@@ -1,0 +1,35 @@
+name: Snapshot Per Jam
+on:
+  schedule:
+    - cron: '20 * * * *'   # tiap jam (jadwal GitHub bisa molor beberapa menit)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: snapshot-jam
+jobs:
+  jam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Ambil rekaman lama
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$URL" jam >/dev/null 2>&1; then
+            git clone --depth 1 --branch jam "$URL" jam-branch
+          else
+            mkdir jam-branch && cd jam-branch && git init -q -b jam && git remote add origin "$URL"
+          fi
+      - run: npx tsx scripts/snapshotJam.ts jam-branch/jam
+      - name: Simpan (tanpa riwayat, supaya repo tidak membengkak)
+        run: |
+          cd jam-branch
+          git config user.name "snapshot-bot" && git config user.email "snapshot-bot@users.noreply.github.com"
+          git checkout -q --orphan baru
+          git add -A
+          git commit -q -m "Snapshot jam $(date -u +%FT%H:%MZ)"
+          git push -q -f origin baru:jam
