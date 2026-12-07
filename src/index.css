@@ -1076,3 +1076,14 @@ main table thead th[data-al=right]{text-align:right!important}
 main table thead th[data-al=center]{text-align:center!important}
 @media (min-width:768px){.kpi>div:first-child{min-height:2.7em;display:flex;align-items:flex-start}}
 html,body{overflow-x:clip}
+/* tooltip grafik: kartu rapi */
+.ctip{min-width:170px;max-width:300px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--s1) 94%,transparent);border:1px solid rgba(var(--ink),.16);box-shadow:0 14px 34px -10px rgba(0,0,0,.55);backdrop-filter:blur(8px);font-size:12px;color:var(--text);pointer-events:none}
+.ctip-h{font-weight:700;font-size:12.5px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(var(--ink),.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctip-r{display:flex;align-items:center;gap:8px;line-height:1.35;padding:2px 0}
+.ctip-r i{flex:none;width:8px;height:8px;border-radius:50%}
+.ctip-r span{flex:1;min-width:0;color:color-mix(in srgb,var(--text) 72%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctip-r b{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.recharts-legend-item-text{color:color-mix(in srgb,var(--text) 80%,transparent)!important}
+.recharts-cartesian-axis-tick-value{font-variant-numeric:tabular-nums}
+/* baris batang di popup detail: sorot saat diarahkan */
+.dlg-bar{border-radius:8px;transition:background .15s}.dlg-bar:hover{background:rgba(var(--ink),.05)}

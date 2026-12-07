@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList, PieChart, Pie, Legend } from 'recharts'
+import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList, PieChart, Pie, Legend, CartesianGrid } from 'recharts'
 import { LayoutDashboard, X, Layers, Users, MapPinned, Table2, Ship, Boxes, Building2, Handshake } from 'lucide-react'
 import { useDetail } from '../components/Detail'
-import { TIP, AXIS } from '../components/chartTheme'
+import { TIP, AXIS, GRID, LEG } from '../components/chartTheme'
 import { useStore } from '../store'
 import { Card, Empty, PageHead } from '../components/ui'
 import { StatTile } from '../components/Anim'
@@ -53,10 +53,10 @@ export default function Dashboard() {
       <StatTile icon={Users} label="Mitra" value={new Set(rows.map(s => s.mitra ?? '—')).size} share={null} shareLabel="mitra berbeda" color="#f472b6" onClick={kpi('Mitra', '#f472b6', fmtNum(new Set(rows.map(s => s.mitra ?? '—')).size))} /></div>
     {tab === 'ikhtisar' && <div className="grid lg:grid-cols-2 gap-3">
       <Chart c={byKey('wilayah')} /><Chart c={byKey('konf')} />
-      <Card title="Komposisi Tahapan" right={<span className="text-[10.5px] opacity-60">klik irisan</span>}><div style={{ height: 270 }}><ResponsiveContainer><PieChart><Pie data={pie} dataKey="vol" nameKey="name" innerRadius="55%" outerRadius="82%" paddingAngle={2} stroke="none" cursor="pointer" onClick={(d: any) => pickBar({ dim: 'status', title: 'Volume per Tahapan', label: n => n === 'tanpa' ? 'Tanpa status' : stageLabel(n) }, d.nama ?? d.payload?.nama)}>{pie.map((d, i) => <Cell key={i} fill={d.fill} fillOpacity={f.status && f.status !== d.nama ? 0.25 : 1} />)}</Pie><Tooltip formatter={(v: any) => [fmtNum(v) + ' MT', 'Volume']} {...TIP} /><Legend wrapperStyle={{ fontSize: 11 }} /></PieChart></ResponsiveContainer></div></Card>
+      <Card title="Komposisi Tahapan" right={<span className="text-[10.5px] opacity-60">klik irisan</span>}><div style={{ height: 270 }}><ResponsiveContainer><PieChart><Pie data={pie} dataKey="vol" nameKey="name" innerRadius="55%" outerRadius="82%" paddingAngle={2} stroke="none" cursor="pointer" onClick={(d: any) => pickBar({ dim: 'status', title: 'Volume per Tahapan', label: n => n === 'tanpa' ? 'Tanpa status' : stageLabel(n) }, d.nama ?? d.payload?.nama)}>{pie.map((d, i) => <Cell key={i} fill={d.fill} fillOpacity={f.status && f.status !== d.nama ? 0.25 : 1} />)}</Pie><Tooltip formatter={(v: any) => [fmtNum(v) + ' MT', 'Volume']} {...TIP} /><Legend {...LEG} /></PieChart></ResponsiveContainer></div></Card>
       <Chart c={byKey('status')} /></div>}
     {tab === 'mitra' && <div className="grid lg:grid-cols-2 gap-3"><Chart c={byKey('mitra')} /><Chart c={byKey('sumber')} /></div>}
-    {tab === 'pltu' && <div className="grid lg:grid-cols-2 gap-3"><Chart c={byPltu} /><Card title="Wilayah × Tahapan (volume, ribu MT)" right={<span className="text-[10.5px] opacity-60">arahkan kursor</span>}><div style={{ height: 330 }}><ResponsiveContainer><BarChart data={stack} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}><XAxis dataKey="wil" {...AXIS} interval={0} fontSize={10} /><YAxis {...AXIS} tickFormatter={(v: number) => fmtNum(v / 1000)} /><Tooltip {...TIP} formatter={(v: any, n: any) => [fmtNum(v) + ' MT', stageLabel(String(n))]} />{STATUSES.filter(x => x.key !== 'carryOver').map(x => <RBar key={x.key} dataKey={x.key} stackId="a" fill={x.color} />)}<Legend formatter={(v: any) => stageLabel(String(v))} wrapperStyle={{ fontSize: 11 }} /></BarChart></ResponsiveContainer></div></Card><Chart c={byKey('wilayah')} /></div>}
+    {tab === 'pltu' && <div className="grid lg:grid-cols-2 gap-3"><Chart c={byPltu} /><Card title="Wilayah × Tahapan (volume, ribu MT)" right={<span className="text-[10.5px] opacity-60">arahkan kursor</span>}><div style={{ height: 330 }}><ResponsiveContainer><BarChart data={stack} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}><CartesianGrid vertical={false} {...GRID} /><XAxis dataKey="wil" {...AXIS} interval={0} fontSize={10} /><YAxis {...AXIS} tickFormatter={(v: number) => fmtNum(v / 1000)} /><Tooltip {...TIP} formatter={(v: any, n: any) => [fmtNum(v) + ' MT', stageLabel(String(n))]} />{STATUSES.filter(x => x.key !== 'carryOver').map(x => <RBar key={x.key} dataKey={x.key} stackId="a" fill={x.color} />)}<Legend {...LEG} formatter={(v: any) => stageLabel(String(v))} /></BarChart></ResponsiveContainer></div></Card><Chart c={byKey('wilayah')} /></div>}
     {tab === 'tabel' && <Card title={`Shipment terpilih (${rows.length})`}><DataTable rows={rows} cols={cols} name="dashboard-shipment" /></Card>}
   </>
 }

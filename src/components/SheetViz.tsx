@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
-import { TIP } from './chartTheme'
+import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid } from 'recharts'
+import { TIP, AXIS, GRID } from './chartTheme'
 import { Card } from './ui'
 import { DataTable } from './DataTable'
 import { fmtNum, parseIdNumber, parseIdDate } from '../domain/format'
@@ -49,7 +49,7 @@ export default function SheetViz({ name, headers, rows }: { name: string; header
           return <Card key={c.h} title={`Sebaran: ${c.h}`}><div className="flex h-3 rounded-full overflow-hidden gap-0.5 mb-3">{arr.map(([v, n], i) => <div key={v} style={{ flex: n, background: toneOf(v, i) }} title={`${v}: ${n}`} />)}</div>
             <div className="flex flex-wrap gap-1.5">{arr.map(([v, n], i) => <button key={v} onClick={() => setCat(cat && cat[0] === c.h && cat[1] === v ? null : [c.h, v])} className={'fchip' + (cat && cat[0] === c.h && cat[1] === v ? ' on' : '')} style={{ ['--c' as any]: toneOf(v, i) }}>{v} <b>{n} · {Math.round(n / tot * 100)}%</b></button>)}</div></Card> })}
         {top.length > 0 && <Card title={`Peringkat berdasarkan ${mc}`} right={A.numCols.length > 1 ? <select aria-label="Kolom angka" value={mc} onChange={e => setMc(e.target.value)} className="text-xs max-w-[190px]">{A.numCols.map(c => <option key={c.h}>{c.h}</option>)}</select> : undefined}>
-          <div style={{ height: top.length * 26 + 20 }}><ResponsiveContainer><BarChart layout="vertical" data={top} margin={{ top: 0, right: 24, left: 0, bottom: 0 }}><XAxis type="number" stroke="#b4bccb" fontSize={10} tickFormatter={v => fmtNum(v)} /><YAxis type="category" dataKey="nama" width={130} stroke="#b4bccb" fontSize={10.5} interval={0} tickFormatter={(v: string) => v.length > 20 ? v.slice(0, 19) + '…' : v} />
+          <div style={{ height: top.length * 26 + 20 }}><ResponsiveContainer><BarChart layout="vertical" data={top} margin={{ top: 0, right: 24, left: 0, bottom: 0 }}><CartesianGrid horizontal={false} {...GRID} /><XAxis type="number" {...AXIS} tickFormatter={v => fmtNum(v)} /><YAxis type="category" dataKey="nama" width={130} {...AXIS} interval={0} tickFormatter={(v: string) => v.length > 20 ? v.slice(0, 19) + '…' : v} />
             <Tooltip formatter={(v: any) => [fmtNum(v, 1), mc]} {...TIP} /><RBar dataKey="v" barSize={14} radius={[0, 7, 7, 0]}>{top.map((_, i) => <Cell key={i} fill={PAL[i % PAL.length]} />)}</RBar></BarChart></ResponsiveContainer></div></Card>}</div>}
       {cat && <p className="text-xs mb-2">Disaring: {cat[0]} = <b>{cat[1]}</b> <button className="text-[#f2c76b] underline ml-1" onClick={() => setCat(null)}>lepas</button></p>}
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">{filtered.slice(0, lim).map((r, i) => <RowCard key={i} r={r} A={A} headers={headers} lab={lab} />)}</div>

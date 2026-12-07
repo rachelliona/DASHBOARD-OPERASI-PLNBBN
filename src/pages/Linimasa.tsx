@@ -1,7 +1,7 @@
 import { GitBranch } from 'lucide-react'
-import { TIP } from '../components/chartTheme'
+import { TIP, AXIS, GRID } from '../components/chartTheme'
 import { useEffect, useMemo, useState } from 'react'
-import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
+import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid } from 'recharts'
 import { useStore } from '../store'
 import { Card, Empty, Kpi, PageHead } from '../components/ui'
 import { DataTable, Col } from '../components/DataTable'
@@ -47,7 +47,7 @@ export default function Linimasa() {
       {!dom ? <p className="text-xs text-slate-300">Belum ada tahap yang melewati batas wajar, atau data tanggal milestone belum cukup.</p> : <>
         <div className="grid lg:grid-cols-2 gap-3 mb-3">
           <div><div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Jumlah shipment yang melewati P75 per tahap — klik batang untuk menyaring tabel</div>
-            <div style={{ height: data.over.length * 30 + 24 }}><ResponsiveContainer><BarChart layout="vertical" data={data.over} margin={{ top: 0, right: 24, left: 0, bottom: 0 }}><XAxis type="number" allowDecimals={false} stroke="#b4bccb" fontSize={10} /><YAxis type="category" dataKey="nama" width={typeof window !== "undefined" && window.innerWidth < 768 ? 122 : 150} stroke="#b4bccb" fontSize={typeof window !== "undefined" && window.innerWidth < 768 ? 10 : 11} interval={0} />
+            <div style={{ height: data.over.length * 30 + 24 }}><ResponsiveContainer><BarChart layout="vertical" data={data.over} margin={{ top: 0, right: 24, left: 0, bottom: 0 }}><CartesianGrid horizontal={false} {...GRID} /><XAxis type="number" allowDecimals={false} {...AXIS} /><YAxis type="category" dataKey="nama" width={typeof window !== "undefined" && window.innerWidth < 768 ? 122 : 150} {...AXIS} interval={0} />
               <Tooltip formatter={(v: any, _n: any, p: any) => [`${v} dari ${p.payload.tot} shipment`, 'Melewati P75']} {...TIP} />
               <RBar dataKey="n" barSize={16} radius={[0, 8, 8, 0]} cursor="pointer" onClick={(d: any) => setStg(stg === d.i ? null : d.i)}>{data.over.map(b => <Cell key={b.i} fill="#fbbf24" fillOpacity={stg != null && stg !== b.i ? 0.3 : 1} />)}</RBar></BarChart></ResponsiveContainer></div>
             {stg != null && <button className="text-xs text-[#f2c76b] underline" onClick={() => setStg(null)}>Lepas penyaring tahap: {STEPS[stg]}</button>}</div>

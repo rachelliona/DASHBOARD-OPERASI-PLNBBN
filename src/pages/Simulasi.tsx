@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarClock, CheckCircle2, Clock, Flag, RotateCcw, TriangleAlert } from 'lucide-react'
-import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts'
-import { TIP } from '../components/chartTheme'
+import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine, CartesianGrid } from 'recharts'
+import { TIP, AXIS, GRID } from '../components/chartTheme'
 import { useStore } from '../store'
 import { Card, Empty, PageHead } from '../components/ui'
 import { MILESTONES, DAY, predict, probWithin, stepStatsFor, totals } from '../domain/simulasi'
@@ -81,7 +81,7 @@ export default function Simulasi() {
               {p.date != null && <div className="relative h-1.5 rounded-full bg-white/10 mt-1.5"><i className="absolute top-0 h-full rounded-full" style={{ left: X(p.lo as number) + '%', width: Math.max(1.2, X(p.hi as number) - X(p.lo as number)) + '%', background: p.known ? '#34d399' : 'linear-gradient(90deg,#22d3ee55,#22d3ee)' }} /></div>}</div>
             <div className="text-right text-[12.5px] num"><b>{fd(p.date)}</b>{!p.known && p.date != null && <div className="text-[10.5px] text-slate-500">{fd(p.lo)} – {fd(p.hi)}</div>}</div></div> })}</div></Card>
           {bins && hist && hist.vals.length >= 3 && <Card title={`Sebaran durasi historis: ${MILESTONES[anchor]} → TA PLTU`} right={<span className="text-[11px] text-slate-400">{hist.vals.length} shipment · {hist.scope}</span>}>
-            <div style={{ height: 170 }}><ResponsiveContainer><BarChart data={bins.out}><XAxis dataKey="l" stroke="#9aa3b2" fontSize={10} label={{ value: 'hari', position: 'insideBottomRight', offset: -2, fill: '#9aa3b2', fontSize: 10 }} /><YAxis allowDecimals={false} stroke="#9aa3b2" fontSize={10} /><Tooltip formatter={(v: any) => [v + ' shipment', 'Jumlah']} labelFormatter={l => `${l}–${+l + bins.w} hari`} {...TIP} />
+            <div style={{ height: 170 }}><ResponsiveContainer><BarChart data={bins.out}><CartesianGrid vertical={false} {...GRID} /><XAxis dataKey="l" {...AXIS} label={{ value: 'hari', position: 'insideBottomRight', offset: -2, fill: '#9aa3b2', fontSize: 10 }} /><YAxis allowDecimals={false} {...AXIS} /><Tooltip formatter={(v: any) => [v + ' shipment', 'Jumlah']} labelFormatter={l => `${l}–${+l + bins.w} hari`} {...TIP} />
               <RBar dataKey="n" radius={[6, 6, 0, 0]}>{bins.out.map((b, i) => <Cell key={i} fill={needDays != null && needDays >= b.from && needDays < b.from + bins.w ? '#22d3ee' : '#6366f1'} />)}</RBar>{needDays != null && <ReferenceLine x={`${bins.out.find(b => needDays >= b.from && needDays < b.from + bins.w)?.l ?? ''}`} stroke="#22d3ee" />}</BarChart></ResponsiveContainer></div>
             <p className="text-[11px] text-slate-500">Batang biru muda = kelompok durasi tempat estimasi ini berada.</p></Card>}
           <Card title="Dasar perhitungan per tahap"><div className="overflow-x-auto"><table className="w-full text-[11.5px]"><thead><tr className="text-left text-slate-400"><th>Tahap</th><th>Cepat (P25)</th><th>Biasa (median)</th><th>Lambat (P75)</th><th>Sampel</th><th>Cakupan data</th></tr></thead><tbody>{STEPS.map((s, i) => <tr key={s} className={'border-t border-white/5' + (i >= anchor ? '' : ' opacity-50')}><td>{s}</td><td>{stats[i].p25 == null ? '—' : fmtNum(stats[i].p25, 1)}</td><td>{stats[i].med == null ? '—' : fmtNum(stats[i].med, 1)}</td><td>{stats[i].p75 == null ? '—' : fmtNum(stats[i].p75, 1)}</td><td>{stats[i].n}</td><td className="text-slate-400">{stats[i].scope}</td></tr>)}</tbody></table></div>
