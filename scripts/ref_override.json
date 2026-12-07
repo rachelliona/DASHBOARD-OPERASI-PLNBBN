@@ -5,5 +5,36 @@
       "consignee": "PT Bosowa Energi\nGedung EightyEight@Kasablanka, Tower A Lantai 26 Unit D\nJl. Casablanca Kav. 88, Menteng Dalam, Tebet\nJakarta Selatan",
       "notify": "PT Bosowa Energi\nGedung EightyEight@Kasablanka, Tower A Lantai 26 Unit D\nJl. Casablanca Kav. 88, Menteng Dalam, Tebet\nJakarta Selatan"
     }
+  },
+  "tambah": {
+    "mitra": [
+      [
+        "PT Bainra Bumi Sejahtera",
+        "031A.PJ/EPI.01.01/DIRPLNBBN/2026"
+      ]
+    ],
+    "jetty": [
+      [
+        "Bontang Coal Terminal (BoCT)",
+        "Kalimantan Timur",
+        ""
+      ]
+    ],
+    "tambangJetty": {
+      "PT Bainra Bumi Sejahtera": [
+        "Bontang Coal Terminal (BoCT)",
+        "Muara Jawa Anchorage",
+        "Muara Berau Anchorage",
+        "Muara Berau"
+      ]
+    },
+    "mitraJetty": {
+      "pt bainra bumi sejahtera": [
+        "Bontang Coal Terminal (BoCT)",
+        "Muara Jawa Anchorage",
+        "Muara Berau Anchorage",
+        "Muara Berau"
+      ]
+    }
   }
 }

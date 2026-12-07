@@ -43,5 +43,12 @@ if os.path.exists(ov_p):
     for p in ref['pltu']:
         o = ov.get('pltu', {}).get(p[0])
         if o: p[1] = o.get('consignee', p[1]); p[2] = o.get('notify', p[2])
+    t = ov.get('tambah', {})
+    for k in ('pltu', 'mitra', 'transport', 'jetty'):
+        ada = {x[0].lower() for x in ref[k]}
+        ref[k] += [x for x in t.get(k, []) if x[0].lower() not in ada]
+    for k in ('tambangJetty', 'mitraJetty', 'pairJetty'):
+        for kk, v in t.get(k, {}).items():
+            ref[k][kk] = list(dict.fromkeys(ref[k].get(kk, []) + v))
 json.dump(ref, open(out, 'w'), ensure_ascii=False)
 print({k: len(v) for k, v in ref.items()})
