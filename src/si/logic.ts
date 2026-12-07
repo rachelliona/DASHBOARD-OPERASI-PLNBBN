@@ -106,7 +106,7 @@ export function pelabuhanBongkar(nama: string, notify = '', consignee = ''): str
   const m = tanpa.match(/^(.*?)(?:\s*[.,]\s+|\s+[–-]\s+)(.*)$/); let base = (m ? m[1] : tanpa).trim(), sisa = (m ? m[2] : '').trim()
   if (/^\d+\s*x|MW\b/i.test(sisa)) { base = tanpa; sisa = '' }
   const kabRe = /\b(Kab(?:upaten)?\.?\s*[A-Z][A-Za-z'-]*(?:\s+(?!Jawa|Banten|Sulawesi|Kalimantan|Sumatera|Nusa|Provinsi|Prov|Jl|Kec|Desa|Ds)[A-Z][A-Za-z'-]*){0,2}|Kota\s+(?!Adm)[A-Z][A-Za-z'-]*(?:\s+(?!Jawa|Banten|Sulawesi|Kalimantan|Sumatera|Nusa|Provinsi|Prov|Jl)[A-Z][A-Za-z'-]*){0,2})/
-  const rapi = (k: string) => k.replace(/^Kab(?:upaten)?\.?\s*/i, 'Kab. ').replace(/\s+/g, ' ').trim()
+  const rapi = (k: string) => k.replace(/^Kab(?:upaten)?\.?\s*/i, 'Kabupaten ').replace(/^Kota\s+/i, 'Kota ').replace(/\s+/g, ' ').trim()
   const peta = KAB_PLTU.find(([re]) => re.test(n))?.[1]
   const kab = peta || (sisa.match(kabRe) || [])[1] || (notify.match(kabRe) || [])[1] || (consignee.match(kabRe) || [])[1] || ''
   const bukanPltu = /\bPLTU\b/i.test(base) || /^(jetty|pelabuhan|tuks|duks)\b|\bport\b|anchorage/i.test(base) // PLTU tujuan selalu diawali "PLTU", termasuk nama PT/IPP; jetty/pelabuhan umum tidak
