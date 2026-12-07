@@ -1070,3 +1070,9 @@ html[data-theme=light] .tbl-si2 .si-no{color:#b7791f}
 .si-drop{border:2px dashed rgba(230,180,87,.45);border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;background:rgba(230,180,87,.05);transition:.15s}.si-drop:hover{background:rgba(230,180,87,.1);border-color:#e6b457}
 /* popup: latar belakang blur tipis */
 .dlg-back{backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+/* v169 · penataan saja (gaya tetap): kepala tabel ikut perataan isi kolom; label KPI rata supaya angka sejajar */
+main table thead th[data-al=left]{text-align:left!important}
+main table thead th[data-al=right]{text-align:right!important}
+main table thead th[data-al=center]{text-align:center!important}
+@media (min-width:768px){.kpi>div:first-child{min-height:2.7em;display:flex;align-items:flex-start}}
+html,body{overflow-x:clip}

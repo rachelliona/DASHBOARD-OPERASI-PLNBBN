@@ -39,7 +39,7 @@ export default function SIDariDokumen() {
         {prog && <div className="mt-3 text-[12px] text-amber-300">{prog.m}{prog.p != null && ` ${prog.p}%`}<div className="h-1.5 mt-1 rounded bg-white/10 overflow-hidden"><div className="h-full bg-amber-400 transition-all" style={{ width: `${prog.p ?? 15}%` }} /></div></div>}
         {err && <p className="mt-3 text-[12px] text-rose-300">{err}</p>}
         <div className="mt-3"><div className="flex items-center justify-between text-[11px] text-slate-400"><span><ClipboardPaste size={12} className="inline" /> Teks dokumen (hasil baca / tempel manual — bisa diedit)</span>
-          <button className="pbtn !py-1" disabled={!teks.trim()} onClick={() => proses(teks)}><Wand2 size={13} /> Baca ulang</button></div>
+          <button className="pbtn !py-1 whitespace-nowrap shrink-0" disabled={!teks.trim()} onClick={() => proses(teks)}><Wand2 size={13} /> Baca ulang</button></div>
           <textarea className="w-full mt-1 h-56 text-[12px] font-mono bg-black/30 border border-white/10 rounded-lg p-2" value={teks} onChange={e => setTeks(e.target.value)} placeholder={'Tempel di sini, contoh:\nShipper: PT Borneo Indobara\nVessel: TB Liberty 27 / BG Azamara 3\nQuantity: 7.500 MT\nPort of Loading: Jetty BIB\nPort of Discharge: PLTU Paiton\nLaycan 3-5 Des, ETA 10-11 Des'} /></div>
         {img && <img src={img} alt="Dokumen" className="mt-3 rounded-lg max-h-72 mx-auto border border-white/10" />}
       </Card>

@@ -18,8 +18,8 @@ export function WelcomePopup({ user }: { user: any }) {
   const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const pergi = (to: string) => { setOpen(false); nav(to) }
   return (
-    <div role="alertdialog" aria-modal="true" aria-label="Info dashboard" onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9000, background: 'rgba(0,0,0,.55)', display: 'grid', placeItems: 'center', padding: 16 }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--s1,#12161d)', color: 'var(--tx,#e8ecf2)', border: '1px solid rgba(255,255,255,.12)', borderRadius: 14, maxWidth: 440, width: '100%', padding: 20, boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}>
+    <div role="alertdialog" aria-modal="true" aria-label="Info dashboard" onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9000, background: 'rgba(0,0,0,.55)', display: 'grid', placeItems: 'center', gridTemplateColumns: 'minmax(0, 1fr)', padding: 16, boxSizing: 'border-box', overflowY: 'auto' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: 'var(--s1,#12161d)', color: 'var(--tx,#e8ecf2)', border: '1px solid rgba(255,255,255,.12)', borderRadius: 14, maxWidth: 440, width: '100%', boxSizing: 'border-box', justifySelf: 'center', padding: 20, boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}>
         <div style={{ fontSize: 12, opacity: .65 }}>{tgl}</div>
         <h2 style={{ fontSize: 18, fontWeight: 700, margin: '4px 0 6px' }}>{sapa}, {user.nama || user.id}</h2>
         <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: 0, opacity: .9 }}>
@@ -37,7 +37,7 @@ export function WelcomePopup({ user }: { user: any }) {
           <input type="checkbox" checked={jangan} onChange={e => setJangan(e.target.checked)} /> Jangan tampilkan lagi
         </label>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-          <button onClick={tutup} style={{ padding: '8px 18px', borderRadius: 8, border: 0, background: '#1f9fd6', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>Mulai</button>
+          <button onClick={tutup} style={{ padding: '8px 18px', borderRadius: 8, border: 0, background: 'linear-gradient(160deg,#f2c76b,#e6b457)', color: '#1a1307', fontWeight: 700, cursor: 'pointer' }}>Mulai</button>
         </div>
       </div>
     </div>

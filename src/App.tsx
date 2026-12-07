@@ -9,6 +9,7 @@ import Laporan from './pages/Laporan'
 import Peta from './pages/Peta'
 import SIPage from './pages/SI'
 import SIEditor from './pages/SIEditor'
+import { AlignTh } from './components/AlignTh'
 import SIDariDokumen from './pages/SIDariDokumen'
 import Dashboard from './pages/Dashboard'
 import Linimasa from './pages/Linimasa'
@@ -112,7 +113,7 @@ export default function App() {
         <Route path="/realisasi" element={<RealisasiRingkasan />} /><Route path="/realisasi/:bulan" element={<RealisasiBulan />} />
         <Route path="/sheet/:name" element={<SheetGuard admin={isAdmin(user)} />} /><Route path="/sumber-data" element={isAdmin(user) ? <Sumber /> : <Navigate to="/" replace />} /><Route path="/pengaturan" element={isAdmin(user) ? <Pengaturan /> : <Navigate to="/" replace />} />
       </Routes></div></main>
-    <FoldInit /><Palette open={pal} onClose={() => setPal(false)} />
+    <FoldInit /><AlignTh /><Palette open={pal} onClose={() => setPal(false)} />
     <MobileMenu open={sheet} onClose={() => setSheet(false)} nav={navFor(isAdmin(user), bisaKualitas(user), user)} user={user} onLogout={logout} onSearch={() => setPal(true)} /><InstallBanner /><PullToRefresh /><Splash /><WelcomePopup user={user} />
     <nav className="no-print tabbar lg:hidden" aria-label="Menu utama">{TABS.map(([to, l, Ic]) => <NavLink key={to} to={to} end onClick={() => { try { navigator.vibrate?.(6) } catch { /* abaikan */ } }} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}><i className="tab-ic"><Ic size={20} /></i><span>{l}</span></NavLink>)}<button className={'tab' + (sheet ? ' active' : '')} onClick={() => setSheet(true)}><i className="tab-ic"><Menu size={20} /></i><span>Menu</span></button></nav></div>
 }
