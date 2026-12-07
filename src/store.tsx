@@ -17,7 +17,7 @@ export type MD = PM & { at: string }
 export type Snap = { v: number; date: string; at: string; dashCsv?: string; bulan: string; all: PM; months: Record<string, PM> }
 type St = { kinds: Record<string, DS>; raw: Record<string, DS>; status: Record<string, Stat>; threshold: number; intervalSec: number; bulanAktif: string
   monthly: MD | null; all: MD | null; months: Record<string, MD>; asOf: string; setAsOf: (d: string, jam?: string) => Promise<void>; snapList: string[] | null; snapState: string; snapDashCsv?: string
-  /** jam diminta & rekaman jam yang dipakai (Laporan Harian) */ asOfJam: string; snapJam: { pakai: string | null; at: string } | null
+  /** jam diminta & rekaman jam yang dipakai (Laporan Harian) */ asOfJam: string; snapJam: { pakai: string | null; at: string; catatan?: string } | null
   refreshNow: () => Promise<void>; refreshing: boolean; lastRefresh: number; fetchSheet: (name: string) => Promise<void>; setKind: (k: string, d: DS) => void; setRaw: (n: string, d: DS) => void; setStatus: (n: string, s: Stat) => void; setThreshold: (n: number) => void; setIntervalSec: (n: number) => void; clear: () => void }
 const Ctx = createContext<St>(null as any)
 export const useStore = () => useContext(Ctx)
@@ -26,7 +26,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [local, setK] = useState<Record<string, DS>>({}); const [raw, setR] = useState<Record<string, DS>>({}); const [status, setS] = useState<Record<string, Stat>>({})
   const [threshold, setT] = useState(() => Number(localStorage.getItem('pln-threshold')) || 70)
   const [intervalSec, setI] = useState(() => Number(localStorage.getItem('pln-interval')) || 60)
-  const [asOf, setAsOfS] = useState(''); const [snap, setSnap] = useState<Snap | null>(null); const [snapList, setSnapList] = useState<string[] | null>(null); const [snapState, setSnapState] = useState(''); const [asOfJam, setAsOfJam] = useState(''); const [snapJam, setSnapJam] = useState<{ pakai: string | null; at: string } | null>(null); const jamIdx = useRef<Record<string, string[]> | null>(null)
+  const [asOf, setAsOfS] = useState(''); const [snap, setSnap] = useState<Snap | null>(null); const [snapList, setSnapList] = useState<string[] | null>(null); const [snapState, setSnapState] = useState(''); const [asOfJam, setAsOfJam] = useState(''); const [snapJam, setSnapJam] = useState<{ pakai: string | null; at: string; catatan?: string } | null>(null); const jamIdx = useRef<Record<string, string[]> | null>(null)
   const inflight = useRef(new Set<string>()); const busy = useRef(false); const textRef = useRef<Record<string, string>>({}); const rawRef = useRef<Record<string, DS>>({}); rawRef.current = raw; const asOfRef = useRef(''); asOfRef.current = asOf
   const liveBulan = BULAN[new Date(Date.now() + 7 * 36e5).getUTCMonth()]
   const monthsLive = useMemo(() => Object.fromEntries(BULAN.filter(b => raw[b]?.headers).map(b => [b, { ...parseMonthly({ headers: raw[b].headers!, rows: raw[b].rows }, b), at: raw[b].at }])) as Record<string, MD>, [raw])
@@ -59,24 +59,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     finally { setRefreshing(false); setLast(Date.now()); setTimeout(() => { refreshRef.current() }, 50) } /* sheet lain diperbarui di latar belakang, tanpa menahan tombol */ }
   const setAsOf = async (d: string, jam = '') => {
     setAsOfS(d); setAsOfJam(jam); setSnapJam(null); setSnap(null); if (!d) { setSnapState(''); return }
-    setSnapState(jam ? 'Memuat rekaman jam ' + jam + '…' : 'Memuat Snapshot…')
+    setSnapState(jam ? 'Memuat data jam ' + jam.replace(':', '.') + '…' : 'Memuat Snapshot…')
     let base: Snap | null = null
     try { const r = await fetch(`${snapBase()}/${d}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); base = await r.json() } catch (e: any) { if (!jam) { setSnapState('Gagal memuat snapshot: ' + e.message); return } }
     if (jam) {
+      let pakai: string | null = null, catatan = ''
       try {
         const jb = snapBase().replace(/\/data\/snapshots$/, '/jam/jam')
         if (!jamIdx.current) { const r = await fetch(jb + '/index.json', { cache: 'no-store' }); jamIdx.current = r.ok ? ((await r.json()).jam ?? {}) : {} }
-        const pakai = pilihJam(jamIdx.current![d] ?? [], jam)
+        const daftar = jamIdx.current![d] ?? []; pakai = pilihJam(daftar, jam)
+        if (!pakai && daftar.length) { pakai = daftar[0]; catatan = 'lebih-awal' } // belum ada rekaman sebelum jam itu: pakai rekaman paling pagi hari itu
         if (pakai) {
           const r = await fetch(`${jb}/${d}/${pakai.replace(':', '-')}.json.gz`, { cache: 'no-store' }); if (!r.ok || !r.body) throw new Error('HTTP ' + r.status)
           const lite = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
           const kosong = { ships: [], sub: [], skipped: [], missing: [] } as any
           base = { ...(base ?? { v: 1, date: d, bulan: lite.bulan, all: kosong, months: {} }), at: lite.at, bulan: lite.bulan, months: { ...(base?.months ?? {}), ...lite.months }, dashCsv: lite.dashCsv ?? base?.dashCsv } as Snap
-          setSnapJam({ pakai, at: lite.at })
-        } else setSnapJam({ pakai: null, at: base?.at ?? '' })
-      } catch (e: any) { setSnapJam({ pakai: null, at: base?.at ?? '' }) }
+        }
+      } catch { pakai = null }
+      if (!base) { // tidak ada rekaman sama sekali untuk tanggal itu: tetap tampilkan data langsung, jangan halaman kosong
+        const hariIni = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10)
+        setSnapJam({ pakai: null, at: '', catatan: d === hariIni ? 'langsung' : 'kosong' }); if (d === hariIni) { setAsOfS(''); setSnapState(''); return }
+        setSnapState('Belum ada data tersimpan untuk ' + d); return }
+      setSnapJam({ pakai, at: base.at, catatan })
     }
-    if (!base) { setSnapState('Belum ada data tersimpan untuk ' + d + (jam ? ' jam ' + jam : '')); return }
+    if (!base) { setSnapState('Belum ada data tersimpan untuk ' + d); return }
     setSnap(base); setSnapState('')
   }
   useEffect(() => { if (user) fetchSheet(liveBulan) }, [user])
