@@ -32,7 +32,7 @@ export function rentang(s: string, tahunDef: number, blnDef?: number): [string, 
 /** Nilai setelah label (di baris yang sama atau baris berikutnya). */
 function setelahLabel(baris: string[], re: RegExp): string {
   for (let i = 0; i < baris.length; i++) { const m = baris[i].match(re); if (!m) continue
-    const sisa = baris[i].slice((m.index ?? 0) + m[0].length).replace(/^[\s:.\-–=|]+/, '').trim(); if (sisa.length >= 2) return sisa
+    const sisa = baris[i].slice((m.index ?? 0) + m[0].length).replace(/^[\s:.\-–=|]+/, '').trim(); if (sisa.length >= 2 && !/^[\d/\-.A-Z]{4,}$/.test(sisa.replace(/\s/g, '')) || /[a-z]{3}/i.test(sisa) && !/\d+\/[A-Z\-]+\//.test(sisa)) return sisa
     for (let j = i + 1; j < Math.min(baris.length, i + 3); j++) if (baris[j].trim().length >= 2) return baris[j].trim() }
   return ''
 }

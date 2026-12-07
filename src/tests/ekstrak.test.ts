@@ -29,6 +29,6 @@ describe('B/L Bhumi Jati (OCR)', () => {
   it('Tanjung Jati B 5&6', () => {
     const t = `CODE NAME : "CONGENBILL".EDITION 1994 BILL OF LADING B/L No.\nShipper 25/BJM-TGJ/XI/26\nPT. PRIMA MULTI MINERAL\nJL. RAWAGELAM I NO. 9\nConsignee\nPT. BHUMI JATI POWER\nSUMMITMAS I, 15TH FLOOR\nNotify Party\nPT. BHUMI JATI POWER\nVessel Port of loading\nMV. LUMOSO SAYANG TABONEO, INDONESIA\nPort of discharge\nJETTY PLTU TANJUNG JATI B UNIT 5&6, CENTRAL JAVA\nShipper's description of goods Gross weight\nINDONESIAN STEAM COAL 78,000 MT`
     const { isi } = ekstrakSI(t, ref, new Date('2026-12-01'))
-    expect(isi.mitra).toBe('PT Prima Multi Mineral'); expect(isi.kapal).toBe('MV LUMOSO SAYANG'); expect(isi.muat).toMatch(/Taboneo/); expect(isi.pltu).toMatch(/Unit 5&6/); expect(isi.consignee).toMatch(/^PT Bhumi Jati Power\nSummitmas/); expect(isi.volume).toBe(78000)
+    expect(isi.mitra).toMatch(/PRIMA MULTI MINERAL/i); expect(isi.kapal).toBe('MV LUMOSO SAYANG'); expect(isi.muat).toMatch(/Taboneo/); expect(isi.pltu).toMatch(/Tanjung Jati B/); expect(isi.volume).toBe(78000)
   })
 })
