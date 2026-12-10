@@ -2,10 +2,13 @@ import Papa from 'papaparse'
 import { QShip } from './kualitas'
 /** Batas reject per Mitra Real. (kode, mis. BIB, JG) dari tab "DATA REJECT DAN TYPICAL BATUBARA" di spreadsheet Data Kualitas.
  *  Sama dengan dashboard Monitoring Kualitas: reject bila hasil COA BONGKAR melewati batas (GCV < min, TM/Ash/TS > maks). */
-export type Std = { k: string; nama: string; gcv: number | null; tm: number | null; ash: number | null; ts: number | null; idt: number | null; hgiLo: number | null; hgiHi: number | null }
+export type Std = { k: string; nama: string; gcv: number | null; tm: number | null; ash: number | null; ts: number | null; idt: number | null; hgiLo: number | null; hgiHi: number | null
+  /** typical kontrak */ tip?: { gcv: number | null; tm: number | null; ash: number | null; ts: number | null; hgi: number | null } }
 export const KUALITAS_ID = '1z0ZN3m4FzztY5J0x2RtJmSs7dQ1zYkd1xvLZOKeUhZw'
-export const SPEC_URL = `https://docs.google.com/spreadsheets/d/${KUALITAS_ID}/export?format=csv&gid=988344384`
-export const DATA_URL = `https://docs.google.com/spreadsheets/d/${KUALITAS_ID}/export?format=csv&gid=0`
+/** Versi terbit (Publish to web) dari spreadsheet yang sama: tab MASTER DATA (gid 0) dan REJECTION (gid 988344384). */
+const PUB = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTgO-N0pmejXYg-et2GCyk6cp3IeBmlu_yGrVhI2Rca2RnAtwk0PbeTq_pLlqfLCjPwuuoX6gck2K6I/pub?output=csv'
+export const SPEC_URL = `${PUB}&gid=988344384`
+export const DATA_URL = `${PUB}&gid=0`
 const num = (v: unknown) => { let s = String(v ?? '').trim(); if (!s) return null; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const n = parseFloat(s); return isNaN(n) ? null : n }
 const kunci = (s: string) => String(s || '').trim().toUpperCase()
 /** Cadangan bila sheet batas tidak terbaca (salinan dari dashboard Monitoring Kualitas). */
@@ -14,10 +17,14 @@ export const STD_CADANGAN: Std[] = CADANGAN.split('|').map(x => { const [m, g, t
 export function parseStd(text: string): Std[] {
   const all = Papa.parse<string[]>(text, { skipEmptyLines: false }).data as string[][]
   const hi = all.findIndex(r => /^mitra/i.test(String(r[0] ?? '').trim())); if (hi < 0) return []
+  const H = all[hi].map(c => String(c ?? '').toLowerCase().replace(/\s+/g, ' ').trim())
+  const col = (re: RegExp, def: number) => { const i = H.findIndex(h => re.test(h)); return i >= 0 ? i : def }
+  const iG = col(/^rejection.*(gar|gcv)/, 1), iT = col(/^rejection.*\(tm\)/, 2), iA = col(/^rejection.*\(ash\)/, 3), iS = col(/^rejection.*\(ts\)/, 4), iH = col(/^rejection.*hgi/, -1), iI = col(/^rejection.*idt/, -1)
+  const tG = col(/^typical.*(gar|gcv)/, -1), tT = col(/^typical.*\(tm\)/, -1), tA = col(/^typical.*\(ash\)/, -1), tS = col(/^typical.*\(ts\)/, -1), tH = col(/^typical.*hgi/, -1)
   const out: Std[] = []
-  for (const r of all.slice(hi + 1)) { const m = String(r[0] ?? '').trim(); if (!m) continue; const g = num(r[1]), t = num(r[2]), a = num(r[3]), s = num(r[4]); if (g == null || t == null || a == null || s == null) continue
-    const hg = String(r[5] ?? ''), lo = /<\s*(\d+)/.exec(hg), hh = />\s*(\d+)/.exec(hg), idt = /(\d{3,4})/.exec(String(r[6] ?? ''))
-    out.push({ k: kunci(m), nama: m, gcv: g, tm: t, ash: a, ts: s, idt: idt ? +idt[1] : null, hgiLo: lo ? +lo[1] : null, hgiHi: hh ? +hh[1] : null }) }
+  for (const r of all.slice(hi + 1)) { const m = String(r[0] ?? '').trim(); if (!m) continue; const g = num(r[iG]), t = num(r[iT]), a = num(r[iA]), s = num(r[iS]); if (g == null || t == null || a == null || s == null) continue
+    const hg = iH >= 0 ? String(r[iH] ?? '') : '', lo = /<\s*(\d+)/.exec(hg), hh = />\s*(\d+)/.exec(hg), idt = iI >= 0 ? /(\d{3,4})/.exec(String(r[iI] ?? '')) : null, v = (i: number) => i >= 0 ? num(r[i]) : null
+    out.push({ k: kunci(m), nama: m, gcv: g, tm: t, ash: a, ts: s, idt: idt ? +idt[1] : null, hgiLo: lo ? +lo[1] : (iH >= 0 && num(hg) != null ? num(hg) : null), hgiHi: hh ? +hh[1] : null, tip: { gcv: v(tG), tm: v(tT), ash: v(tA), ts: v(tS), hgi: v(tH) } }) }
   return out
 }
 export const cariStd = (std: Std[], mitra: string) => std.find(x => x.k === kunci(mitra)) ?? null
@@ -29,5 +36,6 @@ export function nilai(s: QShip, std: Std[]) {
   const d = cariStd(std, s.mitra); if (!d || s.gcvU == null) return null
   const bongkar: Lang[] = []; let umpire = false
   for (const [p, u, l, k, dir] of P) { const b = d[k], v = s[u]; if (b == null || v == null || !lewat(dir, v, b)) continue; bongkar.push({ p, v, batas: b }); const lv = s[l]; if (lv != null && !lewat(dir, lv, b)) umpire = true }
+  if (s.hgiU != null && ((d.hgiLo != null && s.hgiU < d.hgiLo) || (d.hgiHi != null && s.hgiU > d.hgiHi))) { bongkar.push({ p: 'HGI', v: s.hgiU, batas: s.hgiU < (d.hgiLo ?? -1e9) ? d.hgiLo! : d.hgiHi! }); const lv = s.hgiL; if (lv != null && !((d.hgiLo != null && lv < d.hgiLo) || (d.hgiHi != null && lv > d.hgiHi))) umpire = true }
   return { reject: bongkar.length > 0, bongkar, umpire, std: d }
 }
