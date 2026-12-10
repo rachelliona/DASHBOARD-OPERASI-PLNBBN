@@ -26,7 +26,7 @@ export default function NotifBell() {
   }, [monthly, ref, bulanAktif, all])
   // Nomor SI dobel: hanya diberitahukan ke admin lewat lonceng (tidak dipampang di halaman SI)
   const { user } = useAuth(); const si = useSI(); const thn = String(new Date().getFullYear())
-  const dob = useMemo(() => !isAdmin(user) ? [] : [...periksa(si.rows, si.blok).dobel].filter(([k]) => k.startsWith(thn + ':')).slice(0, 10).map(([k, v]) => ({ id: 'dobel-' + k + '-' + v.length, judul: `Nomor SI ${k.split(':')[1]}/${thn} dipakai ${v.length} SI`, detail: v.map(r => r.pemohon ? `${r.mitra || r.tambang || '—'} (${r.pemohon})` : (r.mitra || r.tambang || '—')).join(' · ') })), [si.rows, si.blok, user, thn])
+  const dob = useMemo(() => true ? [] as { id: string; judul: string; detail: string }[] : !isAdmin(user) ? [] : [...periksa(si.rows, si.blok).dobel].filter(([k]) => k.startsWith(thn + ':')).slice(0, 10).map(([k, v]) => ({ id: 'dobel-' + k + '-' + v.length, judul: `Nomor SI ${k.split(':')[1]}/${thn} dipakai ${v.length} SI`, detail: v.map(r => r.pemohon ? `${r.mitra || r.tambang || '—'} (${r.pemohon})` : (r.mitra || r.tambang || '—')).join(' · ') })), [si.rows, si.blok, user, thn])
   // Shipment reject baru (sheet Terkena Reject): kunjungan pertama dijadikan patokan, berikutnya hanya yang baru yang diberitahukan
   const [rej, setRej] = useState<RejectShip[]>([])
   useEffect(() => { muatUmpire(d => setRej(d.rej), () => {}) }, [])

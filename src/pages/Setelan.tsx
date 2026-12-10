@@ -4,7 +4,7 @@ import { Settings, ShieldCheck, History, Database, SlidersHorizontal, Timer, Awa
 import { Card, PageHead } from '../components/ui'
 import { useSI } from '../si/store'
 
-export const VERSI_DASHBOARD = 'v177'
+export const VERSI_DASHBOARD = 'v178'
 const ITEM: [string, string, string, typeof Settings, string][] = [
   ['/hak-akses', 'Hak Akses', 'Siapa boleh membuka menu & fitur (admin, kualitas, buat SI, koreksi besar, Buka sheet ODS, dll).', ShieldCheck, '#22c55e'],
   ['/riwayat', 'Riwayat Perubahan', 'Siapa mengubah SI, kontrak, pemetaan, hak akses, dan kapan.', History, '#a855f7'],
