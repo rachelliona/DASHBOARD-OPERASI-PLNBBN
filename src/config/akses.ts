@@ -5,7 +5,7 @@ export type Peran = 'admin' | 'kualitas' | 'buatSI' | 'koreksiBesar' | 'bukaShee
 export const PERAN: { k: Peran; label: string; ket: string; awal: string[] }[] = [
   { k: 'admin', label: 'Admin (menu Data, Pengaturan, Hak Akses)', ket: 'Sumber data, pengaturan, sheet mentah, Hak Akses, pemetaan MMSI, alat SI admin.', awal: ['racel'] },
   { k: 'riwayat', label: 'Lihat Riwayat Perubahan', ket: 'Siapa mengubah SI, kontrak, pemetaan, hak akses, dan kapan.', awal: ['racel'] },
-  { k: 'kualitas', label: 'Menu Kualitas', ket: 'Monitoring kualitas, reject, umpire.', awal: ['racel', 'rendi'] },
+  { k: 'kualitas', label: 'Menu Kualitas', ket: 'Sekarang terbuka untuk semua user (pengaturan ini tidak dipakai).', awal: ['racel', 'rendi'] },
   { k: 'buatSI', label: 'Buat / terbitkan SI', ket: 'Terbit, revisi, koreksi penulisan SI.', awal: ['racel', 'popi', 'billy', 'andi', 'rendi', 'rully', 'catur', 'pras'] },
   { k: 'koreksiBesar', label: 'Koreksi besar & ganti nomor SI', ket: 'Ubah tanggal/nomor SI, tombol Ganti nomor.', awal: ['racel', 'andi', 'billy'] },
   { k: 'bukaSheetOds', label: 'Tombol "Buka sheet" di ODS', ket: 'Membuka spreadsheet sumber ODS Transport/Batubara.', awal: ['racel', 'andara', 'tsani'] },

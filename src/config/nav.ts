@@ -35,7 +35,7 @@ export const DATA_SHEETS = new Set(['Dashboard 1', 'Data Sheet', 'Pivot Table 2'
 /** Boleh tombol "Buka sheet" di ODS Transport/Batubara. */
 export const bisaBukaSheetOds = (u?: { id: string; nama?: string } | null) => boleh('bukaSheetOds', u)
 export const KUALITAS_IDS = ['racel', 'rendi']
-export const bisaKualitas = (u?: { id: string; nama?: string } | null) => boleh('kualitas', u)
+export const bisaKualitas = (_u?: { id: string; nama?: string } | null) => true // Kualitas terbuka untuk semua user
 export const bisaRiwayat = (u?: { id: string; nama?: string } | null) => boleh('riwayat', u)
 const MENU_PERAN: Record<string, Peran> = { 'ODS Transport': 'odsTransport', 'ODS Batubara': 'odsBatubara', 'Marine Tracking': 'marine' }
 export const navFor = (admin: boolean, kualitas = false, u?: { id: string; nama?: string } | null) => NAV.filter(n => (admin || n.label !== 'Data') && (kualitas || n.label !== 'Kualitas') && (!MENU_PERAN[n.label] || !u || boleh(MENU_PERAN[n.label], u)))
