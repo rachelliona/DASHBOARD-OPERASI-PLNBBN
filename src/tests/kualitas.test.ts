@@ -15,7 +15,7 @@ describe('kualitas', () => {
 })
 import { navFor, bisaKualitas } from '../config/nav'
 describe('akses menu Kualitas', () => {
-  it('hanya racel dan rendi', () => { expect(bisaKualitas({ id: 'Racel' })).toBe(true); expect(bisaKualitas({ id: 'rendi' })).toBe(true); expect(bisaKualitas({ id: 'popi' })).toBe(false); expect(bisaKualitas(null)).toBe(false)
+  it('terbuka untuk semua user', () => { expect(bisaKualitas({ id: 'Racel' })).toBe(true); expect(bisaKualitas({ id: 'popi' })).toBe(true)
     expect(navFor(true, false).some(n => n.label === 'Kualitas')).toBe(false); expect(navFor(false, true).some(n => n.label === 'Kualitas')).toBe(true); expect(navFor(false, true).some(n => n.label === 'Data')).toBe(false) })
 })
 
