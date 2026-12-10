@@ -40,8 +40,8 @@ export function KpiReject({ ships, um, onShips }: { ships: QShip[]; um: DataUmpi
   }, [ships, um])
   const daftar = (t: string, l: RejectShip[]) => dt.open({ variant: 'drawer', wide: true, title: t, sub: `${l.length} shipment · sheet Terkena Reject`, color: '#ef4444',
     body: <div className="dlg-sec"><h4>Klik untuk rincian & file COA</h4><div className="space-y-1">{l.map(r => <button key={r.key} type="button" onClick={() => detailReject(dt, r)} className="w-full text-left rounded-lg border border-white/10 px-3 py-2 hover:bg-white/5"><div className="flex justify-between gap-2"><b className="text-[13px]">{r.kapal || r.si}</b><span className="st-bad">{r.params.join(', ')}</span></div><div className="text-[11px] opacity-70">SI {r.si} · {r.pltu} · {r.st} · {r.bulan} · {r.progress || '—'}</div></button>)}{!l.length && <p className="text-xs opacity-70">Tidak ada.</p>}</div></div> })
-  const P: [string, string][] = [['GCV', 'GCV (GAR)'], ['TM', 'TM'], ['Ash', 'Ash'], ['TS', 'TS'], ['HGI', 'HGI']]
-  const lain = Object.keys(v.per).filter(k => !P.some(([p]) => p === k))
+  const P: [string, string][] = [['GCV', 'GCV (GAR)'], ['TM', 'TM'], ['Ash', 'Ash'], ['TS', 'TS'], ['HGI', 'HGI'], ['IDT', 'IDT']]
+  const lain: string[] = [] // reject ukuran/sizing tidak ditampilkan sebagai kartu
   return <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2">
     <Kpi label="Shipment aman" value={nf(v.aman.length)} note={`dari ${nf(v.dinilai.length)} ber-COA bongkar`} accent="#059669" onClick={() => onShips('Shipment aman (tidak ada di daftar reject)', v.aman)} />
     <Kpi label="Shipment reject 2026" value={um ? nf(v.rej.length) : '…'} note="sheet Terkena Reject" accent="#dc2626" onClick={() => daftar('Shipment reject 2026', v.rej)} />

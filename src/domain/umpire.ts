@@ -46,7 +46,7 @@ export function parseReject(text: string): RejectShip[] {
   return [...m.values()]
 }
 /** Kelompok parameter untuk hitungan (GCV, TM, Ash, TS, HGI, Ukuran, lainnya). */
-export const grupParam = (p: string) => /gcv|gar|cv/i.test(p) ? 'GCV' : /^tm|moist/i.test(p) ? 'TM' : /ash|abu/i.test(p) ? 'Ash' : /^ts|sulf/i.test(p) ? 'TS' : /hgi/i.test(p) ? 'HGI' : /size|mm|ukuran/i.test(p) ? 'Ukuran' : p || 'Lainnya'
+export const grupParam = (p: string) => /gcv|gar|cv/i.test(p) ? 'GCV' : /^tm|moist/i.test(p) ? 'TM' : /ash|abu/i.test(p) ? 'Ash' : /^ts|sulf/i.test(p) ? 'TS' : /hgi/i.test(p) ? 'HGI' : /idt|ash fusion|deformation/i.test(p) ? 'IDT' : /size|mm|ukuran/i.test(p) ? 'Ukuran' : p || 'Lainnya'
 
 export type DataUmpire = { ump: Umpire[]; rej: RejectShip[]; at: number; stale: boolean }
 const cache: { u: string; r: string; v: { ump: Umpire[]; rej: RejectShip[] } } = { u: '', r: '', v: { ump: [], rej: [] } }

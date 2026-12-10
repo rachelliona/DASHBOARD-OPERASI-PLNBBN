@@ -8,6 +8,7 @@ import { Bar, Card, Empty, Kpi, RegionChip } from '../components/ui'
 import { DataTable, Col } from '../components/DataTable'
 import { REGIONS, STATUSES, stageLabel } from '../domain/status'
 import { sum, pct, attention, kebutuhan, plantActual, KPI_DEFS } from '../domain/kpi'
+import { useDashSheet } from './useDashSheet'
 import { fmtNum, fmtPct } from '../domain/format'
 import { REGION_COLOR } from '../config/regions'
 import { tone } from '../domain/view'
@@ -20,9 +21,12 @@ const scols: Col[] = [{ key: 'id', label: 'Shipment' }, { key: 'pltu', label: 'P
 function Count({ label, v, c }: { label: string; v: number; c: string }) { const n = useCountUp(v); return <div className="rcount" style={{ borderColor: c + '55' }}><div className="text-[10px] text-slate-400 leading-tight">{label}</div><div className="num font-bold" style={{ color: c }}>{fmtNum(Math.round(n))}<span className="text-[10px] font-normal text-slate-400"> MT</span></div></div> }
 export default function Ringkasan() {
   const { kinds, monthly, bulanAktif, threshold } = useStore(); const dt = useDetail(); const [yr, setYr] = useState(false); const [reg, setReg] = useState(''); const [st, setSt] = useState(''); const [pl, setPl] = useState('')
+  const { sheet } = useDashSheet()
   const all = kinds.plant?.rows; if (!monthly || !all || !kinds.shipment) return <Empty />
   const plants = all.filter(p => !reg || p.wilayah === reg); const ships = kinds.shipment.rows.filter(s => !reg || s.wilayah === reg)
-  const target = sum(plants, 'target'), co = sum(plants, 'carryOver'), keb = target + co, bl = sum(plants, 'bl'), ds = sum(plants, 'ds'), P = pct(ds, keb)
+  // Tanpa filter wilayah: pakai angka resmi sheet DASHBOARD (sama dengan Laporan Harian). Dengan filter wilayah: dijumlah per PLTU.
+  const resmi = !reg && sheet?.month && sheet.month.bulan === bulanAktif.toLowerCase() ? sheet.month : null
+  const target = resmi ? resmi.konf : sum(plants, 'target'), co = resmi ? resmi.carry : sum(plants, 'carryOver'), keb = target + co, bl = resmi ? resmi.bl : sum(plants, 'bl'), ds = resmi ? resmi.ds : sum(plants, 'ds'), P = pct(ds, keb)
   const pipe = STATUSES.filter(s => s.key !== 'carryOver').map(s => { const x = ships.filter(h => h.status === s.key); return { ...s, n: x.length, vol: sum(x, 'volume') } })
   const noDs = ships.filter((h: any) => h.status === 'unloading' && !(h.ds > 0)), noDsVol = sum(noDs as any[], 'volume')
   const unl = pipe.find(x => x.key === 'unloading'), unlVol = unl?.vol ?? 0, dsFilled = unlVol - noDsVol, dsOther = ds - dsFilled
