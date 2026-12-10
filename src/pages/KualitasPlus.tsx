@@ -6,6 +6,7 @@ import { useDetail } from '../components/Detail'
 import type { QShip } from '../domain/kualitas'
 import { cariStd, type Std } from '../domain/reject'
 import { grupParam, isUrl, UMPIRE_SHEET, type DataUmpire, type RejectShip, type Umpire } from '../domain/umpire'
+import { pdfNcr, pdfVerifikasi, ncrDefault } from '../kualitas/formulir'
 
 const nf = (n: number | null | undefined, d = 0) => n == null || !isFinite(n) ? '—' : n.toLocaleString('id-ID', { maximumFractionDigits: d, minimumFractionDigits: d })
 const fd = (t: number | null) => t == null ? '—' : new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC' }).format(t)
@@ -93,8 +94,12 @@ export function detailUmpire(dt: ReturnType<typeof useDetail>, u: Umpire) {
 }
 
 /** Poin 7: data umpire 2026, klik untuk rincian + file. */
-export function TabUmpire({ um, err }: { um: DataUmpire | null; err: string }) {
-  const dt = useDetail(); const [f, setF] = useState<'semua' | 'selesai' | 'proses'>('semua')
+export function TabUmpire({ um, err, ships = [], std = [] }: { um: DataUmpire | null; err: string; ships?: QShip[]; std?: Std[] }) {
+  const dt = useDetail(); const [f, setF] = useState<'semua' | 'selesai' | 'proses'>('semua'); const [busy, setBusy] = useState('')
+  const port = (r: RejectShip) => { const s = ships.find(x => cocokReject(x, [r])); return s?.jetty || '' }
+  const ncr = async (l: RejectShip[], nama: string) => { setBusy('ncr'); try { (await pdfNcr(l.flatMap(r => ncrDefault(r, port(r), grupParam)))).save(nama) } finally { setBusy('') } }
+  const stdU = (u: Umpire) => { const kode = u.kol.find(([h]) => /^mitra real$/i.test(h))?.[1] ?? u.mitra; return cariStd(std, kode) }
+  const ver = async (l: Umpire[], nama: string) => { setBusy('ver'); try { (await pdfVerifikasi(l.map(u => ({ u, std: stdU(u) })))).save(nama) } finally { setBusy('') } }
   if (!um) return <Card><p className="text-xs text-slate-400">{err ? 'Gagal memuat sheet umpire: ' + err : 'Memuat data umpire…'}</p></Card>
   const u = um.ump, sel = u.filter(x => x.selesai), pro = u.filter(x => !x.selesai); const by = (k: RegExp) => u.filter(x => k.test(x.pengaju)).length
   const tampil = f === 'selesai' ? sel : f === 'proses' ? pro : u
@@ -102,18 +107,19 @@ export function TabUmpire({ um, err }: { um: DataUmpire | null; err: string }) {
     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">
       <Kpi label="Total umpire 2026" value={nf(u.length)} accent="#facc15" onClick={() => setF('semua')} /><Kpi label="Umpire selesai" value={nf(sel.length)} accent="#22c55e" onClick={() => setF('selesai')} /><Kpi label="Proses umpire" value={nf(pro.length)} accent="#f59e0b" onClick={() => setF('proses')} />
       <Kpi label="Diajukan PLN BBN" value={nf(by(/bbn|pln batubara|epi/i))} accent="#38bdf8" /><Kpi label="Diajukan PLTU" value={nf(by(/pltu/i))} accent="#a855f7" /><Kpi label="Diajukan mitra" value={nf(by(/mitra/i))} accent="#94a3b8" /></div>
-    <Card title={`Daftar umpire 2026 (${tampil.length})`} right={<a className="pbtn" href={UMPIRE_SHEET} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Buka sheet</a>}>
-      <div className="overflow-x-auto"><table className="tbl-si w-full text-xs min-w-[980px]"><thead><tr><th>No</th><th>SI</th><th>Bulan</th><th>Status</th><th>Pengaju</th><th>PLTU</th><th>Mitra</th><th>Nominasi TB/BG</th><th>Sumber tambang</th><th>Parameter</th><th>File</th></tr></thead><tbody>
+    <Card title={`Daftar umpire 2026 (${tampil.length})`} right={<div className="flex gap-2 flex-wrap"><button className="pbtn" disabled={!!busy || !tampil.length} onClick={() => ver(tampil, `Form-Verifikasi-Umpire-${f}-2026.pdf`)}><Download size={13} /> {busy === 'ver' ? 'Menyiapkan…' : `Form Verifikasi Umpire (${tampil.length})`}</button><a className="pbtn" href={UMPIRE_SHEET} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Buka sheet</a></div>}>
+      <div className="overflow-x-auto"><table className="tbl-si w-full text-xs min-w-[980px]"><thead><tr><th>No</th><th>SI</th><th>Bulan</th><th>Status</th><th>Pengaju</th><th>PLTU</th><th>Mitra</th><th>Nominasi TB/BG</th><th>Sumber tambang</th><th>Parameter</th><th>File</th><th>Form</th></tr></thead><tbody>
         {tampil.map((x, i) => <tr key={i} className="cursor-pointer" onClick={() => detailUmpire(dt, x)}><td>{x.no}</td><td>{x.si || '—'}</td><td>{x.bulan}</td><td><span className={x.selesai ? 'st-ok' : 'st-na'}>{x.ket || '—'}</span></td><td>{x.pengaju || '—'}</td><td>{x.pltu}</td><td>{x.mitra}</td><td>{x.tbbg}</td><td>{x.sumber}</td><td>{x.param || '—'}</td>
-          <td>{x.file.some(([, v]) => isUrl(v)) ? <Tautan href={x.file.find(([, v]) => isUrl(v))![1]}>File</Tautan> : <span className="text-slate-500">{x.file.filter(([, v]) => /ada/i.test(v)).length}/{x.file.length}</span>}</td></tr>)}</tbody></table></div>
+          <td>{x.file.some(([, v]) => isUrl(v)) ? <Tautan href={x.file.find(([, v]) => isUrl(v))![1]}>File</Tautan> : <span className="text-slate-500">{x.file.filter(([, v]) => /ada/i.test(v)).length}/{x.file.length}</span>}</td><td><button className="pbtn !py-0.5 !px-2" onClick={e => { e.stopPropagation(); ver([x], `Verifikasi-Umpire-SI-${x.si || x.no}.pdf`) }}><Download size={12} /> PDF</button></td></tr>)}</tbody></table></div>
       <p className="text-[11px] text-slate-400 mt-2">Sumber: tab MONITORING UMPIRE · ikut otomatis kalau sheet diperbarui. Klik baris untuk rincian & unduh file.</p></Card>
-    <Card title={`Shipment reject 2026 — resmi (${um.rej.length})`}><div className="overflow-x-auto"><table className="tbl-si w-full text-xs min-w-[760px]"><thead><tr><th>SI</th><th>PLTU</th><th>ST</th><th>Kapal</th><th>Bulan</th><th>Parameter</th><th>Progres</th></tr></thead><tbody>
-      {um.rej.map(r => <tr key={r.key} className="cursor-pointer" onClick={() => detailReject(dt, r)}><td>{r.si}</td><td>{r.pltu}</td><td>{r.st}</td><td>{r.kapal}</td><td>{r.bulan}</td><td><span className="st-bad">{r.params.join(', ')}</span></td><td>{r.progress || '—'}</td></tr>)}</tbody></table></div></Card>
+    <Card title={`Shipment reject 2026 — resmi (${um.rej.length})`} right={<button className="pbtn" disabled={!!busy || !um.rej.length} onClick={() => ncr(um.rej, 'NCR-Reject-2026.pdf')}><Download size={13} /> {busy === 'ncr' ? 'Menyiapkan…' : `Semua NCR (${um.rej.length})`}</button>}><div className="overflow-x-auto"><table className="tbl-si w-full text-xs min-w-[760px]"><thead><tr><th>SI</th><th>PLTU</th><th>ST</th><th>Kapal</th><th>Bulan</th><th>Parameter</th><th>Progres</th><th>NCR</th></tr></thead><tbody>
+      {um.rej.map(r => <tr key={r.key} className="cursor-pointer" onClick={() => detailReject(dt, r)}><td>{r.si}</td><td>{r.pltu}</td><td>{r.st}</td><td>{r.kapal}</td><td>{r.bulan}</td><td><span className="st-bad">{r.params.join(', ')}</span></td><td>{r.progress || '—'}</td><td><button className="pbtn !py-0.5 !px-2" onClick={e => { e.stopPropagation(); ncr([r], `NCR-SI-${r.si}.pdf`) }}><Download size={12} /> PDF</button></td></tr>)}</tbody></table></div></Card>
   </>
 }
 
 /** Poin 8 (sebagian): dokumen NCR & form KPI — menunggu format dari user. */
 export const KartuDokumen = () => <Card title="Dokumen"><div className="flex flex-wrap gap-2">
-  <button className="pbtn" disabled title="Menunggu format NCR"><FileText size={13} /> NCR (Non Conformity Report) — PDF / Word</button>
+  <a className="pbtn" href="#/kualitas/umpire"><FileText size={13} /> NCR (Non Conformity Report) — per shipment reject</a>
+  <a className="pbtn" href="#/kualitas/umpire"><FileText size={13} /> Form Verifikasi Umpire Test</a>
   <button className="pbtn" disabled title="Menunggu format form KPI"><FileText size={13} /> Form KPI bulanan</button></div>
-  <p className="text-[11px] text-slate-400 mt-2">Tombol aktif setelah format NCR dan form KPI bulanan dikirim.</p></Card>
+  <p className="text-[11px] text-slate-400 mt-2">NCR & Form Verifikasi Umpire diunduh (PDF) dari tab Umpire and Rejection — per baris atau semua sekaligus. Form KPI bulanan aktif setelah formatnya dikirim.</p></Card>

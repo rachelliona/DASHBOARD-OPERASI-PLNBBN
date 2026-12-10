@@ -223,7 +223,7 @@ export default function Kualitas({ tab }: { tab: TabK }) {
         <p className="text-[11px] text-slate-400 mt-2">Nilai parameter = rata-rata bongkar. Rekomendasi: penurunan GCV rata-rata (muat → bongkar) per rute maksimal 91 kcal/kg. Status: reject bila COA bongkar melewati batas reject mitra. Klik baris untuk detail.</p></Card>
 </>}
     {d && tab === 'shipment' && <Card title="Daftar Pengiriman" right={<input className="inp text-xs" placeholder="Cari PLTU / mitra / SI / TB-BG" value={cari} onChange={e => setCari(e.target.value)} />}><p className="text-[11px] text-slate-400 mb-2">Klik baris untuk melihat detail.</p><Tabel rows={list} today={today} onRow={detSpec} /></Card>}
-    {tab === 'umpire' && <TabUmpire um={um} err={umErr} />}
+    {tab === 'umpire' && <TabUmpire um={um} err={umErr} ships={all} std={d?.std ?? []} />}
     {d && tab === 'umpire' && (() => { const ind = st.dinilai.filter(x => (x.n as any)?.indikasi && !x.n?.reject); return <Card title={`Indikasi melewati batas (belum tercatat reject) — ${ind.length}`} right={<span className="text-[11px] text-slate-400">untuk dicek, bukan angka resmi</span>}>
       <p className="text-[11px] text-slate-400 mb-2">COA bongkar melewati batas reject mitra (GCV &lt; batas, TM/Ash/TS &gt; batas) tapi tidak ada di sheet Terkena Reject. Kalau memang reject, tambahkan di sheet itu; kalau batas mitranya salah, perbaiki di sheet REJECTION.</p>
       <Tabel rows={ind} today={today} max={150} onRow={detSpec} /></Card> })()}
