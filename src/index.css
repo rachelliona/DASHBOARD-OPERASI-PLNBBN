@@ -1097,3 +1097,35 @@ html,body{overflow-x:clip}
   html.scrolled .page>.rhead .rhead-s,html.scrolled .page>*>.rhead:first-child .rhead-s{display:none}
   html[data-theme=light] .page>.rhead,html[data-theme=light] .page>*>.rhead:first-child{background:rgba(255,255,255,.95);border-bottom:1px solid rgba(15,23,42,.1)}
 }
+/* ── Analis Virtual Pasokan ── */
+.seg{display:inline-flex;border:1px solid rgba(var(--ink),.14);border-radius:999px;padding:3px;background:rgba(var(--ink),.03)}
+.seg-b{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;color:var(--text);opacity:.7}
+.seg-b.on{background:linear-gradient(135deg,#e6b457,#c28610);color:#111;opacity:1}
+.va-exec{position:relative;border-radius:18px;padding:18px 20px;margin-bottom:14px;background:linear-gradient(135deg,rgba(167,139,250,.14),rgba(56,189,248,.06) 60%,rgba(var(--ink),.02));border:1px solid rgba(167,139,250,.35)}
+.va-exec-h{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}
+.va-exec-t p{font-size:15px;line-height:1.55;margin:0 0 4px;font-weight:500}.va-exec-t p:first-child{font-size:16.5px;font-weight:700}
+.va-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.va-kpi>div{background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.08);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:2px}
+.va-kpi span{font-size:10.5px;opacity:.65}.va-kpi b{font-size:22px;line-height:1.1}
+.va-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.va-card{border-radius:14px;border:1px solid rgba(var(--ink),.1);border-left:4px solid var(--c);background:rgba(var(--ink),.025)}
+.va-head{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;color:var(--text)}
+.va-head:disabled{cursor:default;opacity:1}
+.va-no{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.va-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.va-tt b{font-size:14.5px;line-height:1.3}
+.va-meta{font-size:10.5px;opacity:.7;display:flex;gap:6px;align-items:center}
+.va-sev{font-style:normal;text-transform:uppercase;font-weight:800;font-size:9.5px;letter-spacing:.06em;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.va-angka{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);white-space:nowrap}
+.va-body{padding:0 16px 14px 52px}
+.va-ring{font-size:13.5px;line-height:1.6;margin:0 0 12px}
+.va-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.va-grid>div{background:rgba(var(--ink),.03);border:1px solid rgba(var(--ink),.07);border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.55}
+.va-grid h4{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.75;margin:0 0 6px}
+.va-grid ul{list-style:disc;padding-left:16px;margin:0}.va-grid ol{list-style:decimal;padding-left:18px;margin:0}.va-grid li{margin-bottom:3px}
+.va-rek{border-color:rgba(52,211,153,.3)!important;background:rgba(52,211,153,.06)!important}.va-rek h4{color:#34d399;opacity:1}
+.va-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;opacity:.85}
+.va-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#93c5fd;margin-top:4px}.va-link:hover{text-decoration:underline}
+.va-bar{display:inline-block;width:110px;height:7px;border-radius:99px;background:rgba(var(--ink),.1);margin-right:8px;vertical-align:middle;overflow:hidden}.va-bar i{display:block;height:100%;border-radius:99px}
+.va-data{font-size:12px;padding:10px 14px;border-radius:12px;border:1px dashed rgba(var(--ink),.2);opacity:.85;margin-top:12px}
+@media(max-width:768px){.va-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.va-body{padding:0 12px 12px}.va-angka{display:none}}
+html[data-theme=light] .va-exec-h{color:#6d28d9}html[data-theme=light] .va-link{color:#1d4ed8}
