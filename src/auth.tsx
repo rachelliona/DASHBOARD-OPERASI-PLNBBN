@@ -4,7 +4,8 @@ import { SOURCES } from './config/sources'
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 import { AUTH_CSV_URL } from './config/auth'
 import { parseCsv } from './domain/csv'
-import { Account, checkLogin, readAccounts } from './domain/auth'
+import { Account, checkLogin, readAccounts, hashPassword } from './domain/auth'
+import { pwSementara } from './domain/gantiPassword'
 type User = { id: string; nama: string }
 type A = { user: User | null; login: (id: string, pw: string) => Promise<string | null>; logout: () => void }
 const Ctx = createContext<A>(null as any)
@@ -24,7 +25,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     catch (e: any) { if (e?.message?.startsWith('Kolom')) return e.message; return 'Gagal Mengambil Data tabel login. Periksa koneksi, lalu coba lagi.' }
     let res = await checkLogin(accounts, id, pw)
     if (!res.ok && !segar) { try { accounts = baca((await withTimeout(freshSheet('AKUN', AUTH_CSV_URL, 0))).t); res = await checkLogin(accounts, id, pw) } catch { /* pakai hasil sebelumnya */ } }
-    if (res.ok) { fails.current = { n: 0, until: 0 }; sessionStorage.setItem('pln-user', JSON.stringify(res.user)); setUser(res.user); return null }
+    if (!res.ok) { const h = pwSementara(id), a = accounts.find(x => x.id.toLowerCase() === id.trim().toLowerCase()); if (h && a && (await hashPassword(a.id, pw)) === h) res = { ok: true, user: { id: a.id, nama: a.nama } } }
+    if (res.ok) { const h = pwSementara(id); if (h && (await hashPassword(res.user.id, pw)) !== h) return 'Password ini sudah diganti. Pakai password baru.'; fails.current = { n: 0, until: 0 }; sessionStorage.setItem('pln-user', JSON.stringify(res.user)); setUser(res.user); return null }
     if (++fails.current.n >= 5) fails.current = { n: 0, until: Date.now() + 30000 }
     return 'User ID atau password salah.'
   }
