@@ -6,21 +6,21 @@ export const NAV: NavItem[] = [
   { label: 'Ringkasan', to: '/', icon: 'dash' },
   { label: 'Peta Shipment', to: '/peta', icon: 'map' },
   { label: 'Laporan Harian', to: '/laporan/harian', icon: 'report' },
-  { label: 'Shipping Instruction', icon: 'ship', children: [{ label: 'Daftar & Buat SI', to: '/si' }, { label: 'SI dari Dokumen (upload B/L)', to: '/si/dari-dokumen' }] },
+  { label: 'Shipping Instruction', icon: 'ship', children: [{ label: 'Daftar & Buat SI', to: '/si' }, { label: 'SI dari Dokumen (upload B/L)', to: '/si/dari-dokumen' }, { label: 'Dashboard SI', to: '/si/dashboard' }, { label: 'Rekap SI', to: '/si/rekap' }, { label: 'Plot SI', to: '/si/plot' }, { label: 'Peta SI', to: '/si/peta' },
+    { label: 'Data sheet SI', children: [sheet('ALL Shipment'), sheet('Nomor SI'), sheet('Realisasi Penugasan Mitra'), sheet('Pengalihan Shipment')] }] },
   { label: 'Kualitas', icon: 'lab', children: [{ label: 'Home Kualitas', to: '/kualitas/home' }, { label: 'All Shipment', to: '/kualitas/shipment' }, { label: 'Umpire and Rejection', to: '/kualitas/umpire' }, { label: 'Evaluasi Mitra (PDF)', to: '/kualitas/evaluasi' }] },
   { label: 'ODS Transport', to: '/ods-transport', icon: 'wallet' },
   { label: 'ODS Batubara', to: '/ods-batubara', icon: 'coins' },
   { label: 'Marine Tracking', to: '/marine', icon: 'anchor' },
   { label: 'Monitoring', icon: 'activity', children: [
-    { label: 'Analisis', to: '/analisis' }, { label: 'Pemantau Demurrage', to: '/demurrage' }, { label: 'Gantt Pasokan', to: '/gantt' }, { label: 'Simulasi ETA Shipment', to: '/simulasi' }, { label: 'Dashboard Interaktif', to: '/dashboard' }, { label: 'Shipment', to: '/shipment' }, { label: 'ETA Rakor & Keterlambatan', to: '/eta' }, { label: 'Linimasa Tahap', to: '/linimasa' }, { label: 'Pasokan PLTU', to: '/pltu' },
+    { label: 'Analisis', to: '/analisis' }, { label: 'Pemantau Demurrage', to: '/demurrage' }, { label: 'Gantt Pasokan', to: '/gantt' }, { label: 'Simulasi ETA Shipment', to: '/simulasi' }, { label: 'Dashboard Interaktif (grafik bebas)', to: '/dashboard' }, { label: 'Shipment', to: '/shipment' }, { label: 'ETA Rakor & Keterlambatan', to: '/eta' }, { label: 'Linimasa Tahap', to: '/linimasa' }, { label: 'Pasokan PLTU', to: '/pltu' },
     { label: 'Realisasi', children: [{ label: 'Ringkasan Realisasi', to: '/realisasi' }, { label: 'Per Bulan', children: BULAN.map(b => ({ label: b, to: '/realisasi/' + b })) },
       sheet('Realisasi PLTU'), sheet('Realisasi Mitra Tambang'), sheet('Realisasi Mitra Transport'),
-      { label: 'Rekap (data mentah)', children: [sheet('Per PLTU Rekap'), sheet('Per IPP Rekap'), sheet('Data running (SUM)'), sheet('Data running (QTY)')] }] },
-    { label: 'SI', children: [{ label: 'Dashboard SI', to: '/si/dashboard' }, { label: 'Rekap SI', to: '/si/rekap' }, { label: 'Plot SI', to: '/si/plot' }, { label: 'Peta SI', to: '/si/peta' }, sheet('ALL Shipment'), sheet('Nomor SI'), sheet('Realisasi Penugasan Mitra'), sheet('Pengalihan Shipment')] }] },
+      { label: 'Rekap (data mentah)', children: [sheet('Per PLTU Rekap'), sheet('Per IPP Rekap'), sheet('Data running (SUM)'), sheet('Data running (QTY)')] }] } ] },
   { label: 'Kontrak', icon: 'contract', children: [{ label: 'Portofolio Kontrak', to: '/kontrak' }, { label: 'Kontrak vs Realisasi', to: '/kontrak/banding' }, { label: 'Data Kontrak', to: '/kontrak/data' }] },
   { label: 'Mitra dan Kepatuhan', icon: 'users', children: [{ label: 'Rapor Mitra', to: '/rapor-mitra' }, { label: 'Kinerja Mitra', to: '/kinerja-mitra' }, sheet('List Izin Mitra'), sheet('Jetty'), sheet('Standar Rejection')] },
-  { label: 'Data', icon: 'db', children: [{ label: 'Sumber Data dan Kualitas Data', to: '/sumber-data' }, { label: 'Pengaturan', to: '/pengaturan' },
-    { label: 'Sheet Bulanan (mentah)', children: BULAN.map(b => sheet(b)) }, sheet('Dashboard 1'), sheet('Data Sheet'), sheet('Pivot Table 2'), sheet('MINI DAHSBOARD'), sheet('Sheet13')] },
+  { label: 'Data', icon: 'db', children: [{ label: 'Sumber Data dan Kualitas Data', to: '/sumber-data' }, { label: 'Pengaturan Data & KPI', to: '/pengaturan' },
+    { label: 'Sheet Bulanan (mentah)', children: BULAN.map(b => sheet(b)) }, { label: 'Sheet lain (mentah)', children: [sheet('Dashboard 1', 'Dashboard 1 (angka resmi)'), sheet('Data Sheet'), sheet('Pivot Table 2'), sheet('MINI DAHSBOARD', 'Mini Dashboard'), sheet('Sheet13', 'Sheet13 (lainnya)')] }] },
 ]
 
 /** Menu Data (sumber data, pengaturan, sheet mentah) hanya untuk akun admin; pengguna lain berhenti di "Mitra dan Kepatuhan". */

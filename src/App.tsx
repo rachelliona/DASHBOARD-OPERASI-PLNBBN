@@ -1,43 +1,13 @@
 import FoldInit from './components/FoldInit'
-import PltuDetail from './pages/PltuDetail'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { Activity, Download, Search, ChevronDown, ChevronsLeft, ChevronsRight, Circle, Database, FileSignature, ClipboardList, Ship, FlaskConical, Wallet, Coins, Anchor, FileText, LayoutDashboard, LogOut, Map as MapIcon, Menu, Users, X } from 'lucide-react'
 import { useStore } from './store'
 import Ringkasan from './pages/Ringkasan'
-import Laporan from './pages/Laporan'
-import Peta from './pages/Peta'
-import SIPage from './pages/SI'
-import SIEditor from './pages/SIEditor'
 import { AlignTh } from './components/AlignTh'
-import SIDariDokumen from './pages/SIDariDokumen'
-import Dashboard from './pages/Dashboard'
-import Linimasa from './pages/Linimasa'
-import Eta from './pages/Eta'
-import GanttPage from './pages/Gantt'
-import Analisis from './pages/Analisis'
-import KinerjaMitra from './pages/KinerjaMitra'
-import Kontrak from './pages/Kontrak'
-import KontrakBanding from './pages/KontrakBanding'
-import KontrakData from './pages/KontrakData'
-import Simulasi from './pages/Simulasi'
-import SIAnalitik from './pages/SIAnalitik'
-import Kualitas from './pages/Kualitas'
-import OdsTransport from './pages/OdsTransport'
-import OdsBatubara from './pages/OdsBatubara'
-import Marine from './pages/Marine'
-import HakAkses from './pages/HakAkses'
-import Demurrage from './pages/Demurrage'
-import RaporMitra from './pages/RaporMitra'
-import Setelan from './pages/Setelan'
-import Riwayat from './pages/Riwayat'
 import { useSI } from './si/store'
 import { muatAkses, useAksesVersi, boleh } from './config/akses'
 import { setRiwayatCtx } from './riwayat'
-import { MonitoringShipment, MonitoringPltu, SheetPage } from './pages/Monitoring'
-import { RealisasiBulan, RealisasiRingkasan } from './pages/Realisasi'
-import Sumber from './pages/Sumber'
-import Pengaturan from './pages/Pengaturan'
 import Login from './pages/Login'
 import BuatHash from './pages/BuatHash'
 import DateSelector from './components/DateSelector'
@@ -51,6 +21,42 @@ import { setTheme, useTheme } from './theme'
 import { InstallBanner, MobileMenu, PullToRefresh, Splash, usePageTitle } from './components/MobileApp'
 import { WelcomePopup } from './components/WelcomePopup'
 import { Moon, RefreshCw, Settings, Sun } from 'lucide-react'
+/** Halaman dimuat saat dibuka. Kalau file versi lama sudah hilang setelah update, muat ulang sekali. */
+const lz = <T extends React.ComponentType<any>>(f: () => Promise<{ default: T }>) => lazy(() => f().then(m => { try { sessionStorage.removeItem('pln-rl') } catch { /* abaikan */ } return m }).catch(e => { try { if (!sessionStorage.getItem('pln-rl')) { sessionStorage.setItem('pln-rl', '1'); location.reload(); return new Promise<never>(() => {}) } } catch { /* abaikan */ } throw e }))
+const PltuDetail = lz(() => import('./pages/PltuDetail'))
+const Laporan = lz(() => import('./pages/Laporan'))
+const Peta = lz(() => import('./pages/Peta'))
+const SIPage = lz(() => import('./pages/SI'))
+const SIEditor = lz(() => import('./pages/SIEditor'))
+const SIDariDokumen = lz(() => import('./pages/SIDariDokumen'))
+const Dashboard = lz(() => import('./pages/Dashboard'))
+const Linimasa = lz(() => import('./pages/Linimasa'))
+const Eta = lz(() => import('./pages/Eta'))
+const GanttPage = lz(() => import('./pages/Gantt'))
+const Analisis = lz(() => import('./pages/Analisis'))
+const KinerjaMitra = lz(() => import('./pages/KinerjaMitra'))
+const Kontrak = lz(() => import('./pages/Kontrak'))
+const KontrakBanding = lz(() => import('./pages/KontrakBanding'))
+const KontrakData = lz(() => import('./pages/KontrakData'))
+const Simulasi = lz(() => import('./pages/Simulasi'))
+const SIAnalitik = lz(() => import('./pages/SIAnalitik'))
+const Kualitas = lz(() => import('./pages/Kualitas'))
+const OdsTransport = lz(() => import('./pages/OdsTransport'))
+const OdsBatubara = lz(() => import('./pages/OdsBatubara'))
+const Marine = lz(() => import('./pages/Marine'))
+const HakAkses = lz(() => import('./pages/HakAkses'))
+const Demurrage = lz(() => import('./pages/Demurrage'))
+const RaporMitra = lz(() => import('./pages/RaporMitra'))
+const Setelan = lz(() => import('./pages/Setelan'))
+const Riwayat = lz(() => import('./pages/Riwayat'))
+const MonitoringShipment = lz(() => import('./pages/Monitoring').then(m => ({ default: m.MonitoringShipment })))
+const MonitoringPltu = lz(() => import('./pages/Monitoring').then(m => ({ default: m.MonitoringPltu })))
+const SheetPage = lz(() => import('./pages/Monitoring').then(m => ({ default: m.SheetPage })))
+const RealisasiBulan = lz(() => import('./pages/Realisasi').then(m => ({ default: m.RealisasiBulan })))
+const RealisasiRingkasan = lz(() => import('./pages/Realisasi').then(m => ({ default: m.RealisasiRingkasan })))
+const Sumber = lz(() => import('./pages/Sumber'))
+const Pengaturan = lz(() => import('./pages/Pengaturan'))
+const Muat = () => <div className="py-16 text-center text-[12px] text-slate-400" role="status"><RefreshCw size={18} className="spin-r inline-block mb-2" /><div>Memuat halaman…</div></div>
 const TABS: [string, string, any][] = [['/', 'Ringkasan', LayoutDashboard], ['/peta', 'Peta', MapIcon], ['/laporan/harian', 'Laporan', FileText], ['/kontrak', 'Kontrak', FileSignature]]
 const ICON: Record<string, any> = { dash: LayoutDashboard, map: MapIcon, file: FileText, activity: Activity, users: Users, db: Database, contract: FileSignature, report: ClipboardList, ship: Ship, lab: FlaskConical, wallet: Wallet, coins: Coins, anchor: Anchor }
 const B = import.meta.env.BASE_URL
@@ -87,7 +93,7 @@ export default function App() {
     {drawer && <div className="no-print fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" onClick={() => setDrawer(false)} />}
     <nav data-rail={rail} className={'no-print sidebar shrink-0 p-3 overflow-y-auto fixed inset-y-0 left-0 z-50 w-[19rem] transition-[transform,width] duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 ' + (rail ? 'lg:w-[84px]' : 'lg:w-[17rem]') + (drawer ? ' translate-x-0' : ' -translate-x-full')}>
       <div className="side-head"><Link to="/" aria-label="Ke beranda" className="logo-plate" style={{ display: 'block' }} onClick={() => setDrawer(false)}><Img cls="logo-full" /><Img mark cls="logo-mark" /></Link>
-        <button aria-label="Tutup menu" className="absolute right-2 top-2 p-2 lg:hidden" onClick={() => setDrawer(false)}><X size={18} /></button></div>
+        <button aria-label="Tutup menu" title="Tutup menu" className="absolute right-2 top-2 p-2 lg:hidden" onClick={() => setDrawer(false)}><X size={18} /></button></div>
       <div className="side-cap lbl"><i />Dashboard Operasi</div>
       {navFor(isAdmin(user), bisaKualitas(user), user).map(i => <Item key={i.label} item={i} depth={0} rail={rail} onExpand={() => toggleRail(false)} />)}
       {inst && <button onClick={async () => { inst.prompt(); await inst.userChoice; setInst(null) }} className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl border border-[#e6b457]/50 bg-[#e6b457]/10 py-2 text-xs text-[#f2c76b]"><Download size={14} />Pasang sebagai aplikasi</button>}
@@ -96,23 +102,23 @@ export default function App() {
     <main className="flex-1 min-w-0">
       <header className="topbar no-print px-3 lg:px-5 py-2">
         <div className="topgrid">
-          <div className="top-l"><button type="button" aria-label="Buka menu" className="lg:hidden" style={{ background: 'none', border: 0, padding: 0, display: 'flex' }} onClick={() => setSheet(true)}><Img mark cls="h-8 w-auto" /></button><div className="min-w-0"><h1 className="text-sm font-bold leading-tight truncate"><span className="lg:hidden">{pageTitle}</span><span className="hidden lg:inline">Dashboard Operasi PLN Batubara Niaga</span></h1>
+          <div className="top-l"><button type="button" aria-label="Buka menu" title="Buka menu" className="lg:hidden" style={{ background: 'none', border: 0, padding: 0, display: 'flex' }} onClick={() => setSheet(true)}><Img mark cls="h-8 w-auto" /></button><div className="min-w-0"><h1 className="text-sm font-bold leading-tight truncate"><span className="lg:hidden">{pageTitle}</span><span className="hidden lg:inline">Dashboard Operasi PLN Batubara Niaga</span></h1>
               <div className="hidden lg:flex items-center gap-2 mt-0.5 min-w-0">{asOf ? <span className="badge past">◷ Data per {fmtDate(asOf)}</span> : <span className="badge live"><i className="pulse" />Langsung · {last ?? 'memuat…'}</span>}</div></div></div>
-          <button aria-label="Cari (Ctrl+K)" onClick={() => setPal(true)} className="top-search hidden lg:flex"><Search size={15} /><span>Cari halaman, PLTU, shipment…</span><kbd>Ctrl K</kbd></button>
-          <div className="top-r"><span className="lg:hidden"><button aria-label="Cari" onClick={() => setPal(true)} className="theme-btn"><Search size={16} /></button></span><NotifBell /><RefreshBtn />{isAdmin(user) && <NavLink to="/setelan" aria-label="Setelan" title="Setelan (admin)" className="theme-btn"><Settings size={16} /><span className="hidden xl:inline text-[11px]">Setelan</span></NavLink>}<span className="hidden lg:contents"><ThemeBtn /></span><div className="hidden lg:block"><DateSelector /></div></div>
+          <button aria-label="Cari (Ctrl+K)" title="Cari (Ctrl+K)" onClick={() => setPal(true)} className="top-search hidden lg:flex"><Search size={15} /><span>Cari halaman, PLTU, shipment…</span><kbd>Ctrl K</kbd></button>
+          <div className="top-r"><span className="lg:hidden"><button aria-label="Cari" title="Cari" onClick={() => setPal(true)} className="theme-btn"><Search size={16} /></button></span><NotifBell /><RefreshBtn />{isAdmin(user) && <NavLink to="/setelan" aria-label="Setelan" title="Setelan (admin)" className="theme-btn"><Settings size={16} /><span className="hidden xl:inline text-[11px]">Setelan</span></NavLink>}<span className="hidden lg:contents"><ThemeBtn /></span><div className="hidden lg:block"><DateSelector /></div></div>
         </div>
         <div className="flex items-center gap-2 mt-2 lg:hidden overflow-x-auto no-scrollbar"><DateSelector />
           {asOf ? <span className="badge past">◷ Data per {fmtDate(asOf)}</span> : <span className="badge live"><i className="pulse" />Langsung · {last ?? 'memuat…'}</span>}</div>
       </header>
       <Megabar />
       <div key={pathname} className="route-bar no-print" />
-      <div key={'p' + pathname} className="p-3 md:p-4 lg:p-6 page page-in pb-24 lg:pb-8"><Routes>
+      <div key={'p' + pathname} className="p-3 md:p-4 lg:p-6 page page-in pb-24 lg:pb-8"><Suspense fallback={<Muat />}><Routes>
         <Route path="/" element={<Ringkasan />} /><Route path="/peta" element={<Peta />} />
         <Route path="/laporan" element={<Navigate to="/laporan/harian" replace />} /><Route path="/laporan/harian" element={<Laporan />} />
         <Route path="/kualitas" element={bisaKualitas(user) ? <Kualitas tab="home" /> : <Navigate to="/" replace />} />{(["home", "shipment", "umpire", "evaluasi"] as const).map(t => <Route key={t} path={"/kualitas/" + t} element={bisaKualitas(user) ? <Kualitas tab={t} /> : <Navigate to="/" replace />} />)}<Route path="/ods-transport" element={boleh('odsTransport', user) ? <OdsTransport /> : <Navigate to="/" replace />} /><Route path="/ods-batubara" element={boleh('odsBatubara', user) ? <OdsBatubara /> : <Navigate to="/" replace />} /><Route path="/marine" element={boleh('marine', user) ? <Marine /> : <Navigate to="/" replace />} /><Route path="/demurrage" element={<Demurrage />} /><Route path="/rapor-mitra" element={<RaporMitra />} /><Route path="/setelan" element={isAdmin(user) ? <Setelan /> : <Navigate to="/" replace />} /><Route path="/hak-akses" element={isAdmin(user) ? <HakAkses /> : <Navigate to="/" replace />} /><Route path="/riwayat" element={boleh('riwayat', user) ? <Riwayat /> : <Navigate to="/" replace />} /><Route path="/si" element={<SIPage />} />{(["dashboard", "rekap", "plot", "peta"] as const).map(t => <Route key={t} path={"/si/" + t} element={<SIAnalitik tab={t} />} />)}<Route path="/si/baru" element={<SIEditor mode="baru" />} /><Route path="/si/dari-dokumen" element={<SIDariDokumen />} /><Route path="/si/edit/:id" element={<SIEditor mode="edit" />} /><Route path="/si/revisi/:id" element={<SIEditor mode="revisi" />} /><Route path="/si/koreksi/:id" element={<SIEditor mode="koreksi" />} /><Route path="/si/kelola/:id" element={<SIEditor mode="kelola" />} /><Route path="/eta" element={<Eta />} /><Route path="/analisis" element={<Analisis />} /><Route path="/kinerja-mitra" element={<KinerjaMitra />} /><Route path="/kontrak" element={<Kontrak />} /><Route path="/kontrak/banding" element={<KontrakBanding />} /><Route path="/kontrak/data" element={<KontrakData />} /><Route path="/gantt" element={<GanttPage />} /><Route path="/simulasi" element={<Simulasi />} /><Route path="/linimasa" element={<Linimasa />} /><Route path="/dashboard" element={<Dashboard />} /><Route path="/shipment" element={<MonitoringShipment />} /><Route path="/pltu" element={<MonitoringPltu />} /><Route path="/pltu/:nama" element={<PltuDetail />} />
         <Route path="/realisasi" element={<RealisasiRingkasan />} /><Route path="/realisasi/:bulan" element={<RealisasiBulan />} />
         <Route path="/sheet/:name" element={<SheetGuard admin={isAdmin(user)} />} /><Route path="/sumber-data" element={isAdmin(user) ? <Sumber /> : <Navigate to="/" replace />} /><Route path="/pengaturan" element={isAdmin(user) ? <Pengaturan /> : <Navigate to="/" replace />} />
-      </Routes></div></main>
+      </Routes></Suspense></div></main>
     <FoldInit /><AlignTh /><Palette open={pal} onClose={() => setPal(false)} />
     <MobileMenu open={sheet} onClose={() => setSheet(false)} nav={navFor(isAdmin(user), bisaKualitas(user), user)} user={user} onLogout={logout} onSearch={() => setPal(true)} /><InstallBanner /><PullToRefresh /><Splash /><WelcomePopup user={user} />
     <nav className="no-print tabbar lg:hidden" aria-label="Menu utama">{TABS.map(([to, l, Ic]) => <NavLink key={to} to={to} end onClick={() => { try { navigator.vibrate?.(6) } catch { /* abaikan */ } }} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}><i className="tab-ic"><Ic size={20} /></i><span>{l}</span></NavLink>)}<button className={'tab' + (sheet ? ' active' : '')} onClick={() => setSheet(true)}><i className="tab-ic"><Menu size={20} /></i><span>Menu</span></button></nav></div>

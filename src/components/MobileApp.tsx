@@ -30,7 +30,7 @@ export function useInstall() {
 export function IosGuide({ onClose }: { onClose: () => void }) {
   const steps: [any, string, string][] = [[Share, 'Ketuk tombol Bagikan', 'Ikon kotak dengan panah ke atas di bilah bawah Safari.'], [PlusSquare, 'Pilih “Tambah ke Layar Utama”', 'Gulir daftar aksi ke bawah sampai opsi ini muncul.'], [Download, 'Ketuk “Tambah”', 'Ikon aplikasi muncul di layar utama dan terbuka layar penuh tanpa bilah Safari.']]
   return createPortal(<div className="ma-back" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}><div className="ma-sheet" role="dialog" aria-modal="true" aria-label="Pasang aplikasi">
-    <div className="ma-grab" /><div className="ma-head"><img src={import.meta.env.BASE_URL + 'icon-192.png'} alt="" /><div><h3>Pasang di iPhone</h3><p>Buka di Safari, lalu tiga langkah ini.</p></div><button type="button" onClick={onClose} aria-label="Tutup"><X size={18} /></button></div>
+    <div className="ma-grab" /><div className="ma-head"><img src={import.meta.env.BASE_URL + 'icon-192.png'} alt="" /><div><h3>Pasang di iPhone</h3><p>Buka di Safari, lalu tiga langkah ini.</p></div><button type="button" onClick={onClose} aria-label="Tutup" title="Tutup"><X size={18} /></button></div>
     <ol className="ma-steps">{steps.map(([Ic, t, d], i) => <li key={i}><span className="ma-n">{i + 1}</span><Ic size={20} /><div><b>{t}</b><small>{d}</small></div></li>)}</ol>
     <p className="ma-note">Setelah terpasang, aplikasi tetap menampilkan data terbaru dari sheet dan bisa dibuka cepat dari layar utama.</p></div></div>, document.body)
 }
@@ -39,7 +39,7 @@ export function InstallBanner() {
   const { can, install, guide, setGuide } = useInstall(); const [hide, setHide] = useState(() => { try { return localStorage.getItem('pln-install-dismiss') === '1' } catch { return false } })
   if (!can || hide) return guide ? <IosGuide onClose={() => setGuide(false)} /> : null
   return <><div className="ma-banner lg:hidden no-print" role="region" aria-label="Pasang aplikasi"><img src={import.meta.env.BASE_URL + 'icon-192.png'} alt="" /><div className="min-w-0"><b>Pasang sebagai aplikasi</b><small>Buka cepat dari layar utama, layar penuh.</small></div>
-    <button type="button" className="ma-go" onClick={install}>Pasang</button><button type="button" className="ma-x" aria-label="Tutup" onClick={() => { setHide(true); try { localStorage.setItem('pln-install-dismiss', '1') } catch { /* abaikan */ } }}><X size={15} /></button></div>{guide && <IosGuide onClose={() => setGuide(false)} />}</>
+    <button type="button" className="ma-go" onClick={install}>Pasang</button><button type="button" className="ma-x" aria-label="Tutup" title="Tutup" onClick={() => { setHide(true); try { localStorage.setItem('pln-install-dismiss', '1') } catch { /* abaikan */ } }}><X size={15} /></button></div>{guide && <IosGuide onClose={() => setGuide(false)} />}</>
 }
 
 /* ---------- Menu ala aplikasi (bottom sheet dengan ubin) ---------- */
@@ -54,7 +54,7 @@ export function MobileMenu({ open, onClose, nav, user, onLogout, onSearch }: { o
   return createPortal(<div className="ma-back" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}><div className="ma-sheet tall" role="dialog" aria-modal="true" aria-label="Menu">
     <div className="ma-grab" />
     <div className="ma-head"><div className="ma-av">{(user.nama || '?').trim().charAt(0).toUpperCase()}</div><div><h3>{grp ?? 'Menu'}</h3><p>{grp ? 'Pilih halaman' : `Halo, ${user.nama}`}</p></div>
-      {grp ? <button type="button" onClick={() => setGrp(null)} aria-label="Kembali">‹</button> : <button type="button" onClick={onClose} aria-label="Tutup"><X size={18} /></button>}</div>
+      {grp ? <button type="button" onClick={() => setGrp(null)} aria-label="Kembali">‹</button> : <button type="button" onClick={onClose} aria-label="Tutup" title="Tutup"><X size={18} /></button>}</div>
     <div className="ma-body">
       {!cur ? <>
         <button type="button" className="ma-search" onClick={() => { onClose(); onSearch() }}>Cari halaman, PLTU, shipment…</button>

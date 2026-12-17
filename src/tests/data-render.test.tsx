@@ -26,7 +26,8 @@ const cases: [string, string][] = [['/', 'Ringkasan Pasokan'], ['/laporan/harian
 for (const [path, text] of cases) it('berisi data: ' + path, async () => {
   const el = document.createElement('div'); document.body.appendChild(el); const root = createRoot(el)
   await act(async () => { root.render(<MemoryRouter initialEntries={[path]}><AuthProvider><StoreProvider><App /></StoreProvider></AuthProvider></MemoryRouter>) })
-  await act(async () => { await new Promise(r => setTimeout(r, 150)) })
+  // halaman dimuat terpisah (lazy): tunggu sampai isinya muncul, maks ±5 detik
+  for (let i = 0; i < 50 && !(el.textContent ?? '').includes(text); i++) await act(async () => { await new Promise(r => setTimeout(r, 100)) })
   expect(el.textContent).toContain(text); expect(el.textContent).not.toContain('Memuat Data…')
   await act(async () => { root.unmount() })
 })

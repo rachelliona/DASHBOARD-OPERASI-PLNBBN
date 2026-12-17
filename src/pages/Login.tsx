@@ -13,7 +13,7 @@ export default function Login() {
   const onPw = (e: React.ChangeEvent<HTMLInputElement>) => { setPw(e.target.value); const t = (e.nativeEvent as InputEvent).inputType; if ((!t || t === 'insertReplacementText') && e.target.value && (idRef.current?.value ?? '') && tried.current !== (idRef.current!.value + '\n' + e.target.value)) setTimeout(submit, 200) }
   const th = useTheme(); const light = th === 'light'
   return <div className="min-h-screen login-bg flex flex-col items-center justify-center p-6 relative">
-    <button type="button" aria-label={light ? 'Ganti ke mode gelap' : 'Ganti ke mode terang'} onClick={() => setTheme(light ? 'dark' : 'light')} className="theme-btn login-theme">{light ? <Moon size={16} /> : <Sun size={16} />}<span className="text-[12px]">{light ? 'Gelap' : 'Terang'}</span></button>
+    <button type="button" aria-label={light ? 'Ganti ke mode gelap' : 'Ganti ke mode terang'} title={light ? 'Ganti ke mode gelap' : 'Ganti ke mode terang'} onClick={() => setTheme(light ? 'dark' : 'light')} className="theme-btn login-theme">{light ? <Moon size={16} /> : <Sun size={16} />}<span className="text-[12px]">{light ? 'Gelap' : 'Terang'}</span></button>
     <div className="logo-plate login-logo login-corner"><img src={import.meta.env.BASE_URL + 'logo-dark.png'} alt="PLN Batubara Niaga" className="logo-full lg-d" /><img src={import.meta.env.BASE_URL + 'logo-light.png'} alt="PLN Batubara Niaga" className="logo-full lg-l" /></div>
     <div className="w-full max-w-xl login-card">
       <div className="text-center mb-6"><h1 className="text-3xl font-bold leading-tight num">Dashboard Operasi<br />PLN Batubara Niaga</h1><p className="text-sm text-slate-400 mt-3">Monitoring Pasokan PLTU, Realisasi, dan Shipment Terintegrasi</p></div>

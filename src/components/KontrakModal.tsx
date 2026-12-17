@@ -49,11 +49,11 @@ function KModal({ stack, go, back, close }: { stack: KView[]; go: (v: KView) => 
   return createPortal(<div className={'km-back' + (side ? ' side' : '')} onMouseDown={e => { if (e.target === e.currentTarget) close() }}>
     <div className={'km' + (side ? ' side' : '')} role="dialog" aria-modal="true" aria-label={v.title} tabIndex={-1} ref={box} style={{ ['--c' as any]: v.color ?? '#e6b457' }}>
       <header className="km-h">
-        {stack.length > 1 && <button type="button" className="km-back-b" onClick={back} aria-label="Kembali"><ArrowLeft size={16} /></button>}
+        {stack.length > 1 && <button type="button" className="km-back-b" onClick={back} aria-label="Kembali" title="Kembali"><ArrowLeft size={16} /></button>}
         <div className="min-w-0 flex-1">
           {stack.length > 1 && <nav className="km-crumb" aria-label="Jejak">{stack.slice(0, -1).map((s, i) => <span key={i}><button type="button" onClick={() => { for (let n = stack.length - 1; n > i; n--) back() }}>{s.title}</button><ChevronRight size={11} /></span>)}</nav>}
           <h3>{v.title}</h3>{v.sub && <p>{v.sub}</p>}</div>
-        <button type="button" className="km-x" onClick={close} aria-label="Tutup"><X size={17} /></button>
+        <button type="button" className="km-x" onClick={close} aria-label="Tutup" title="Tutup"><X size={17} /></button>
       </header>
       <div className="km-b" ref={scr}>
         {v.stats && <div className="km-stats">{v.stats.map(s => <div key={s.l} className="km-stat"><span>{s.l}</span><b style={s.c ? { color: s.c } : undefined}>{s.v}</b></div>)}</div>}

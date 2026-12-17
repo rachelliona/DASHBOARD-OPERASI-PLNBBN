@@ -7,6 +7,7 @@ import type { QShip } from '../domain/kualitas'
 import { cariStd, type Std } from '../domain/reject'
 import { grupParam, isUrl, UMPIRE_SHEET, type DataUmpire, type RejectShip, type Umpire } from '../domain/umpire'
 import { pdfNcr, pdfVerifikasi, ncrDefault } from '../kualitas/formulir'
+import { unduhNcrExcel } from '../kualitas/ncrExcel'
 
 const nf = (n: number | null | undefined, d = 0) => n == null || !isFinite(n) ? '—' : n.toLocaleString('id-ID', { maximumFractionDigits: d, minimumFractionDigits: d })
 const fd = (t: number | null) => t == null ? '—' : new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC' }).format(t)
@@ -98,6 +99,7 @@ export function TabUmpire({ um, err, ships = [], std = [] }: { um: DataUmpire | 
   const dt = useDetail(); const [f, setF] = useState<'semua' | 'selesai' | 'proses'>('semua'); const [busy, setBusy] = useState('')
   const port = (r: RejectShip) => { const s = ships.find(x => cocokReject(x, [r])); return s?.jetty || '' }
   const ncr = async (l: RejectShip[], nama: string) => { setBusy('ncr'); try { (await pdfNcr(l.flatMap(r => ncrDefault(r, port(r), grupParam)))).save(nama) } finally { setBusy('') } }
+  const ncrX = async (l: RejectShip[], nama: string) => { setBusy('ncrx'); try { await unduhNcrExcel(l.flatMap(r => ncrDefault(r, port(r), grupParam)), nama) } finally { setBusy('') } }
   const stdU = (u: Umpire) => { const kode = u.kol.find(([h]) => /^mitra real$/i.test(h))?.[1] ?? u.mitra; return cariStd(std, kode) }
   const ver = async (l: Umpire[], nama: string) => { setBusy('ver'); try { (await pdfVerifikasi(l.map(u => ({ u, std: stdU(u) })))).save(nama) } finally { setBusy('') } }
   if (!um) return <Card><p className="text-xs text-slate-400">{err ? 'Gagal memuat sheet umpire: ' + err : 'Memuat data umpire…'}</p></Card>
@@ -112,8 +114,8 @@ export function TabUmpire({ um, err, ships = [], std = [] }: { um: DataUmpire | 
         {tampil.map((x, i) => <tr key={i} className="cursor-pointer" onClick={() => detailUmpire(dt, x)}><td>{x.no}</td><td>{x.si || '—'}</td><td>{x.bulan}</td><td><span className={x.selesai ? 'st-ok' : 'st-na'}>{x.ket || '—'}</span></td><td>{x.pengaju || '—'}</td><td>{x.pltu}</td><td>{x.mitra}</td><td>{x.tbbg}</td><td>{x.sumber}</td><td>{x.param || '—'}</td>
           <td>{x.file.some(([, v]) => isUrl(v)) ? <Tautan href={x.file.find(([, v]) => isUrl(v))![1]}>File</Tautan> : <span className="text-slate-500">{x.file.filter(([, v]) => /ada/i.test(v)).length}/{x.file.length}</span>}</td><td><button className="pbtn !py-0.5 !px-2" onClick={e => { e.stopPropagation(); ver([x], `Verifikasi-Umpire-SI-${x.si || x.no}.pdf`) }}><Download size={12} /> PDF</button></td></tr>)}</tbody></table></div>
       <p className="text-[11px] text-slate-400 mt-2">Sumber: tab MONITORING UMPIRE · ikut otomatis kalau sheet diperbarui. Klik baris untuk rincian & unduh file.</p></Card>
-    <Card title={`Shipment reject 2026 — resmi (${um.rej.length})`} right={<div className="flex gap-2 flex-wrap"><a className="pbtn" href={TPL + 'Template-NCR.xlsx'} download><Download size={13} /> Template Excel</a><button className="pbtn" disabled={!!busy || !um.rej.length} onClick={() => ncr(um.rej, 'NCR-Reject-2026.pdf')}><Download size={13} /> {busy === 'ncr' ? 'Menyiapkan…' : `Semua NCR (${um.rej.length})`}</button></div>}><div className="overflow-x-auto"><table className="tbl-si w-full text-xs min-w-[760px]"><thead><tr><th>SI</th><th>PLTU</th><th>ST</th><th>Kapal</th><th>Bulan</th><th>Parameter</th><th>Progres</th><th>NCR</th></tr></thead><tbody>
-      {um.rej.map(r => <tr key={r.key} className="cursor-pointer" onClick={() => detailReject(dt, r)}><td>{r.si}</td><td>{r.pltu}</td><td>{r.st}</td><td>{r.kapal}</td><td>{r.bulan}</td><td><span className="st-bad">{r.params.join(', ')}</span></td><td>{r.progress || '—'}</td><td><button className="pbtn !py-0.5 !px-2" onClick={e => { e.stopPropagation(); ncr([r], `NCR-SI-${r.si}.pdf`) }}><Download size={12} /> PDF</button></td></tr>)}</tbody></table></div></Card>
+    <Card title={`Shipment reject 2026 — resmi (${um.rej.length})`} right={<div className="flex gap-2 flex-wrap"><a className="pbtn" href={TPL + 'Template-NCR.xlsx'} download><Download size={13} /> Template Excel</a><button className="pbtn" disabled={!!busy || !um.rej.length} onClick={() => ncr(um.rej, 'NCR-Reject-2026.pdf')}><Download size={13} /> {busy === 'ncr' ? 'Menyiapkan…' : `Semua NCR PDF (${um.rej.length})`}</button><button className="pbtn" disabled={!!busy || !um.rej.length} onClick={() => ncrX(um.rej, 'NCR-Reject-2026')} title="Satu file Excel per parameter, dibungkus .zip"><Download size={13} /> {busy === 'ncrx' ? 'Menyiapkan…' : `Semua NCR Excel (${um.rej.length})`}</button></div>}><div className="overflow-x-auto"><table className="tbl-si w-full text-xs min-w-[760px]"><thead><tr><th>SI</th><th>PLTU</th><th>ST</th><th>Kapal</th><th>Bulan</th><th>Parameter</th><th>Progres</th><th>NCR</th></tr></thead><tbody>
+      {um.rej.map(r => <tr key={r.key} className="cursor-pointer" onClick={() => detailReject(dt, r)}><td>{r.si}</td><td>{r.pltu}</td><td>{r.st}</td><td>{r.kapal}</td><td>{r.bulan}</td><td><span className="st-bad">{r.params.join(', ')}</span></td><td>{r.progress || '—'}</td><td><button className="pbtn !py-0.5 !px-2" onClick={e => { e.stopPropagation(); ncr([r], `NCR-SI-${r.si}.pdf`) }} title="Unduh NCR terisi (PDF)"><Download size={12} /> PDF</button> <button className="pbtn !py-0.5 !px-2" disabled={!!busy} onClick={e => { e.stopPropagation(); ncrX([r], `NCR-SI-${r.si}`) }} title="Unduh NCR terisi (Excel, bisa diedit)"><Download size={12} /> Excel</button></td></tr>)}</tbody></table></div></Card>
   </>
 }
 
@@ -121,8 +123,17 @@ export function TabUmpire({ um, err, ships = [], std = [] }: { um: DataUmpire | 
 const TPL = import.meta.env.BASE_URL + 'kualitas/'
 /** Lembar kerja formulir: template kosong (Excel, bisa diedit) + formulir terisi otomatis (PDF) di tab Umpire and Rejection. */
 export const KartuDokumen = () => <Card title="Formulir & lembar kerja"><div className="grid md:grid-cols-3 gap-3">
-  <div className="rounded-xl border border-white/10 p-3"><b className="text-[13px]">Non Conformity Report (FML/WMM-20)</b><p className="text-[11px] text-slate-400 mt-1 mb-2">Template kosong untuk diisi, atau unduh yang sudah terisi per shipment reject.</p>
-    <div className="flex flex-wrap gap-2"><a className="pbtn" href={TPL + 'Template-NCR.xlsx'} download><Download size={13} /> Template Excel</a><a className="pbtn" href="#/kualitas/umpire"><FileText size={13} /> NCR terisi (PDF)</a></div></div>
+  <div className="rounded-xl border border-white/10 p-3"><b className="text-[13px]">Non Conformity Report (FML/WMM-20)</b><p className="text-[11px] text-slate-400 mt-1 mb-2">Template kosong untuk diisi, atau unduh yang sudah terisi per shipment reject (PDF atau Excel).</p>
+    <div className="flex flex-wrap gap-2"><a className="pbtn" href={TPL + 'Template-NCR.xlsx'} download><Download size={13} /> Template Excel</a><a className="pbtn" href="#/kualitas/umpire"><FileText size={13} /> NCR terisi (PDF/Excel)</a></div></div>
   <div className="rounded-xl border border-white/10 p-3"><b className="text-[13px]">Verifikasi Umpire Test (FML/WMM-21)</b><p className="text-[11px] text-slate-400 mt-1 mb-2">Template kosong untuk diisi, atau unduh yang sudah terisi per umpire.</p>
     <div className="flex flex-wrap gap-2"><a className="pbtn" href={TPL + 'Template-Verifikasi-Umpire.xlsx'} download><Download size={13} /> Template Excel</a><a className="pbtn" href="#/kualitas/umpire"><FileText size={13} /> Form terisi (PDF)</a></div></div>
   <div className="rounded-xl border border-white/10 p-3 opacity-70"><b className="text-[13px]">Form KPI bulanan</b><p className="text-[11px] text-slate-400 mt-1">Menunggu format.</p></div></div></Card>
+
+/** Cek data standar REJECTION: batas reject yang tidak masuk akal dibanding typical (mis. batas GAR di atas typical). */
+export function cekStd(std: Std[]) { const out: string[] = []
+  for (const d of std) { const t = d.tip; if (!t) continue
+    if (d.gcv != null && t.gcv != null && d.gcv > t.gcv) out.push(`${d.nama}: batas reject GCV ${d.gcv} lebih tinggi dari typical ${t.gcv}`)
+    for (const [k, l] of [['tm', 'TM'], ['ash', 'Ash'], ['ts', 'TS']] as const) { const b = d[k], ty = t[k]; if (b != null && ty != null && b < ty) out.push(`${d.nama}: batas reject ${l} ${b} lebih rendah dari typical ${ty}`) } }
+  return out }
+export const CekStd = ({ std }: { std: Std[] }) => { const x = cekStd(std); if (!x.length) return null
+  return <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-[12px]"><b className="text-amber-300">Cek data standar reject ({x.length})</b><p className="opacity-75 mt-0.5 mb-1">Angka di sheet REJECTION ini kemungkinan salah input. Shipment mitra ini bisa salah dinilai reject/aman.</p><ul className="list-disc pl-5 space-y-0.5">{x.map(t => <li key={t}>{t}</li>)}</ul></div> }

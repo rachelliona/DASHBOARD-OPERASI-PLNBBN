@@ -13,7 +13,7 @@ import { kunci, useDurasi } from '../domain/durasi'
 import { todayRef } from '../domain/insight'
 import { hitungPemasok, hitungTransport, pdfPemasok, pdfTransport } from '../kualitas/pdf'
 import type { DRow } from '../domain/durasi'
-import { KpiReject, RankSumber, RankRute, TabelH5, TabUmpire, KartuDokumen, cocokReject, detailReject } from './KualitasPlus'
+import { KpiReject, RankSumber, RankRute, TabelH5, TabUmpire, KartuDokumen, CekStd, cocokReject, detailReject } from './KualitasPlus'
 import { muatUmpire, type DataUmpire } from '../domain/umpire'
 
 export type TabK = 'home' | 'shipment' | 'umpire' | 'evaluasi'
@@ -210,6 +210,7 @@ export default function Kualitas({ tab }: { tab: TabK }) {
       <Grafik ships={st.fq} std={d.std} onPick={detSpec} />
       <div className="grid xl:grid-cols-2 gap-3"><RankSumber ships={fs} std={d.std} onShips={(t, r) => popup(t, r as Vm[])} /><RankRute ships={fs} onShips={(t, r) => popup(t, r as Vm[])} /></div>
       <TabelH5 ships={fs} today={today} onShip={s => detSpec(s as Vm)} />
+      <CekStd std={d.std} />
       <KartuDokumen />
       <Card title="Peta Operasional 3D (susut GCV muat → bongkar)"><p className="text-[11px] text-slate-400 mb-2">Tinggi &amp; warna balok = rata-rata susut GCV per PLTU tujuan (hijau kecil → kuning → merah ≥ 250 kcal/kg). Klik balok untuk daftar shipment. {peta.filter(p => p.lok).length} PLTU tampil{peta.some(p => !p.lok) ? `, tanpa koordinat: ${peta.filter(p => !p.lok).map(p => p.p).slice(0, 6).join(', ')}` : ''}.</p>
         <Map3D rows={peta.filter(p => p.lok).map(p => ({ pltu: p.p, wilayah: regionOf(p.p), l: p.lok, v: Math.max(0, p.drop), n: p.n, drop: p.drop, gl: p.gl, gu: p.gu }))} color={r => hexMix(r.drop)} sel={selPlt} showShips={false} reg="" tip={r => `muat ${nf(r.gl)} → bongkar ${nf(r.gu)} · susut ${nf(r.drop)} kcal/kg · ${r.n} shipment`} onSel={n => { setSelPlt(n); const x = peta.find(q => q.p === n); if (x) popup(`${x.p} · susut rata-rata ${nf(x.drop)} kcal/kg`, x.a) }} />
