@@ -18,6 +18,11 @@
         "Bontang Coal Terminal (BoCT)",
         "Kalimantan Timur",
         ""
+      ],
+      [
+        "Salira Anchorage",
+        "Banten",
+        ""
       ]
     ],
     "tambangJetty": {
@@ -26,6 +31,15 @@
         "Muara Jawa Anchorage",
         "Muara Berau Anchorage",
         "Muara Berau"
+      ],
+      "PT Energi Batubara Perkasa QQ ABM": [
+        "Bontang Coal Terminal (BoCT)",
+        "Salira Anchorage",
+        "Muara Jawa Anchorage",
+        "Muara Berau Anchorage",
+        "Muara Berau",
+        "ABI, Samarinda",
+        "Taboneo Anchorage"
       ]
     },
     "mitraJetty": {
@@ -34,6 +48,17 @@
         "Muara Jawa Anchorage",
         "Muara Berau Anchorage",
         "Muara Berau"
+      ]
+    },
+    "pairJetty": {
+      "pt bainra bumi sejahtera|pt energi batubara perkasa qq abm": [
+        "Bontang Coal Terminal (BoCT)",
+        "Salira Anchorage",
+        "Muara Jawa Anchorage",
+        "Muara Berau Anchorage",
+        "Muara Berau",
+        "ABI, Samarinda",
+        "Taboneo Anchorage"
       ]
     }
   }
