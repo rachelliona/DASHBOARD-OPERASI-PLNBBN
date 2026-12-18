@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try { const c = await cachedSheet('AKUN'); if (c && Date.now() - c.at < 10 * 60e3) accounts = baca(c.t); else { accounts = baca((await withTimeout(freshSheet('AKUN', AUTH_CSV_URL, 60000))).t); segar = true } }
     catch (e: any) { if (e?.message?.startsWith('Kolom')) return e.message; return 'Gagal Mengambil Data tabel login. Periksa koneksi, lalu coba lagi.' }
     let res = await checkLogin(accounts, id, pw)
-    if (!res.ok && !segar) { try { accounts = baca((await withTimeout(freshSheet('AKUN', AUTH_CSV_URL, 0))).t); res = await checkLogin(accounts, id, pw) } catch { /* pakai hasil sebelumnya */ } }
+    if (!res.ok && !segar) { try { accounts = baca((await withTimeout(freshSheet('AKUN', AUTH_CSV_URL + (AUTH_CSV_URL.includes('?') ? '&' : '?') + '_=' + Date.now(), 0))).t); res = await checkLogin(accounts, id, pw) } catch { /* pakai hasil sebelumnya */ } }
     if (!res.ok) { const h = pwSementara(id), a = accounts.find(x => x.id.toLowerCase() === id.trim().toLowerCase()); if (h && a && (await hashPassword(a.id, pw)) === h) res = { ok: true, user: { id: a.id, nama: a.nama } } }
     if (res.ok) { const h = pwSementara(id); if (h && (await hashPassword(res.user.id, pw)) !== h) return 'Password ini sudah diganti. Pakai password baru.'; fails.current = { n: 0, until: 0 }; sessionStorage.setItem('pln-user', JSON.stringify(res.user)); setUser(res.user); return null }
     if (++fails.current.n >= 5) fails.current = { n: 0, until: Date.now() + 30000 }
