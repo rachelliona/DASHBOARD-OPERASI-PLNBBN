@@ -11,6 +11,10 @@
       [
         "PT Bainra Bumi Sejahtera",
         "031A.PJ/EPI.01.01/DIRPLNBBN/2026"
+      ],
+      [
+        "PT Arcadia Bhumi Mineral",
+        "036.PJ/EPI.01.01/DIRPLNBBN/2026"
       ]
     ],
     "jetty": [
@@ -32,7 +36,7 @@
         "Muara Berau Anchorage",
         "Muara Berau"
       ],
-      "PT Energi Batubara Perkasa QQ ABM": [
+      "PT Energi Batubara Perkasa": [
         "Bontang Coal Terminal (BoCT)",
         "Salira Anchorage",
         "Muara Jawa Anchorage",
@@ -48,13 +52,31 @@
         "Muara Jawa Anchorage",
         "Muara Berau Anchorage",
         "Muara Berau"
+      ],
+      "pt arcadia bhumi mineral": [
+        "Muara Jawa Anchorage",
+        "Bontang Coal Terminal (BoCT)",
+        "Salira Anchorage",
+        "Muara Berau Anchorage",
+        "Muara Berau",
+        "ABI, Samarinda",
+        "Taboneo Anchorage"
       ]
     },
     "pairJetty": {
-      "pt bainra bumi sejahtera|pt energi batubara perkasa qq abm": [
+      "pt bainra bumi sejahtera|pt energi batubara perkasa": [
         "Bontang Coal Terminal (BoCT)",
         "Salira Anchorage",
         "Muara Jawa Anchorage",
+        "Muara Berau Anchorage",
+        "Muara Berau",
+        "ABI, Samarinda",
+        "Taboneo Anchorage"
+      ],
+      "pt arcadia bhumi mineral|pt energi batubara perkasa": [
+        "Muara Jawa Anchorage",
+        "Bontang Coal Terminal (BoCT)",
+        "Salira Anchorage",
         "Muara Berau Anchorage",
         "Muara Berau",
         "ABI, Samarinda",

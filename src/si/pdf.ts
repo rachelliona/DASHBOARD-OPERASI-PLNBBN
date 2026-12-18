@@ -1,10 +1,11 @@
+import { shipperTeks } from './logic'
 import { ringkasPltu, singkat } from './singkatan'
 import { SI, ALASAN } from './types'
 import { fmtNomor, pelabuhanBongkar, rentangId, tglId } from './logic'
 const BASE = import.meta.env.BASE_URL
 export function barisSurat(s: SI): [string, string][] {
   const fr = s.skema === 'Freight'; const r: [string, string][] = []
-  r.push(['Shipper', [s.mitra, 'PT PLN Batubara Niaga'].filter(Boolean).join(' QQ ')])
+  r.push(['Shipper', shipperTeks(s)])
   if (!fr) { r.push(['Kontrak PJBB', s.kontrak || '-']); r.push(['Metode Pasokan', s.skema]) }
   r.push(['Charterer', 'PT PLN Batubara Niaga'], ['Consignee', s.consignee || s.pltu || '-'], ['Notify Address', s.notify || '-'], ['Komoditi', 'Steam Coal'], ['Sumber Tambang', s.tambang || '-'])
   if (s.bib) r.push(['Tropical Draft', s.tropical != null ? `${s.tropical} Ton` : '-'])

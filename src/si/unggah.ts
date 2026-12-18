@@ -44,7 +44,7 @@ export function urai(b: { kiri: string[]; kanan: string[]; isi: string[] }, nama
   // tabel
   const f: Record<string, string> = {}; let cur = ''
   for (const l of b.isi) { if (/^Demikian/i.test(l)) break; const lb = LABEL.find(([, r]) => r.test(l)); if (lb) { cur = lb[0]; f[cur] = l.replace(/^[^:]*:\s*/, '').trim() } else if (cur) f[cur] += (cur === 'consignee' || cur === 'notify' ? '\n' : ' ') + l.trim() }
-  s.mitra = (f.shipper || '').replace(/\s*QQ\s*PT\.?\s*PLN Batubara Niaga\s*$/i, '').trim(); if (!s.mitra) w.push('Shipper tidak terbaca')
+  { const bag = (f.shipper || '').replace(/\s*QQ\s*PT\.?\s*PLN Batubara Niaga\s*$/i, '').split(/\s+QQ\s+/i).map(x => x.trim()).filter(Boolean); s.mitra = bag[bag.length - 1] ?? ''; if (bag.length > 1 && !s.tambang) s.tambang = bag[0] } if (!s.mitra) w.push('Shipper tidak terbaca')
   s.kontrak = f.kontrak || ''; const sk = (f.skema || '').toUpperCase(); s.skema = (['FOB', 'CIF', 'CNF'].includes(sk) ? sk : 'FOB') as any
   s.consignee = f.consignee || ''; s.notify = f.notify || ''; s.tambang = f.tambang || ''
   s.volume = f.jumlah ? +(f.jumlah.match(/[\d.]+/)?.[0] ?? '').replace(/\./g, '') || null : null

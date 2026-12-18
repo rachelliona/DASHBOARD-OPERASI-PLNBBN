@@ -1,4 +1,4 @@
-import { pelabuhanBongkar } from './logic'
+import { pelabuhanBongkar, shipperTeks } from './logic'
 import { SI, ALASAN } from './types'
 import { fmtNomor, rentangId, tglId } from './logic'
 import { namaFile } from './pdf'
@@ -42,7 +42,7 @@ function isiTabelRinci(tb: Element, s: SI) {
   const fr = s.skema === 'Freight'; const lay = rentangId(s.laycanMulai, s.laycanSelesai) || s.laycanTeks, eta = rentangId(s.etaMulai, s.etaSelesai) || s.etaTeks
   const nilai = (label: string, lama: string): string | null => {
     const l = label.toLowerCase()
-    if (l === 'shipper') return [s.mitra, 'PT PLN Batubara Niaga'].filter(Boolean).join(' QQ ')
+    if (l === 'shipper') return shipperTeks(s)
     if (l === 'kontrak pjbb') return s.kontrak || '-'
     if (l === 'metode pasokan') return s.skema
     if (l === 'consignee') return s.consignee || s.pltu
