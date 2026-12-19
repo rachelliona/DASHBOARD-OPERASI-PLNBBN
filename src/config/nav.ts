@@ -4,16 +4,16 @@ const sheet = (name: string, label = name): NavItem => ({ label, to: '/sheet/' +
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 export const NAV: NavItem[] = [
   { label: 'Ringkasan', to: '/', icon: 'dash' },
+  { label: 'Analis Operasi', to: '/analis-operasi', icon: 'brain' },
   { label: 'Peta Shipment', to: '/peta', icon: 'map' },
   { label: 'Laporan Harian', to: '/laporan/harian', icon: 'report' },
   { label: 'Shipping Instruction', icon: 'ship', children: [{ label: 'Daftar & Buat SI', to: '/si' }, { label: 'SI dari Dokumen (upload B/L)', to: '/si/dari-dokumen' }, { label: 'Dashboard SI', to: '/si/dashboard' }, { label: 'Rekap SI', to: '/si/rekap' }, { label: 'Plot SI', to: '/si/plot' }, { label: 'Peta SI', to: '/si/peta' },
     { label: 'Data sheet SI', children: [sheet('ALL Shipment'), sheet('Nomor SI'), sheet('Realisasi Penugasan Mitra'), sheet('Pengalihan Shipment')] }] },
   { label: 'Kualitas', icon: 'lab', children: [{ label: 'Home Kualitas', to: '/kualitas/home' }, { label: 'All Shipment', to: '/kualitas/shipment' }, { label: 'Umpire and Rejection', to: '/kualitas/umpire' }, { label: 'Evaluasi Mitra (PDF)', to: '/kualitas/evaluasi' }] },
-  { label: 'ODS Transport', to: '/ods-transport', icon: 'wallet' },
-  { label: 'ODS Batubara', to: '/ods-batubara', icon: 'coins' },
+  { label: 'ODS', icon: 'wallet', children: [{ label: 'ODS Transport', to: '/ods-transport' }, { label: 'ODS Batubara', to: '/ods-batubara' }] },
   { label: 'Marine Tracking', to: '/marine', icon: 'anchor' },
   { label: 'Monitoring', icon: 'activity', children: [
-    { label: 'Analisis', to: '/analisis' }, { label: 'Pemantau Demurrage', to: '/demurrage' }, { label: 'Gantt Pasokan', to: '/gantt' }, { label: 'Simulasi ETA Shipment', to: '/simulasi' }, { label: 'Dashboard Interaktif (grafik bebas)', to: '/dashboard' }, { label: 'Shipment', to: '/shipment' }, { label: 'ETA Rakor & Keterlambatan', to: '/eta' }, { label: 'Linimasa Tahap', to: '/linimasa' }, { label: 'Pasokan PLTU', to: '/pltu' },
+    { label: 'Analisis per Kapal', to: '/analisis' }, { label: 'Pemantau Demurrage', to: '/demurrage' }, { label: 'Gantt Pasokan', to: '/gantt' }, { label: 'Simulasi ETA Shipment', to: '/simulasi' }, { label: 'Dashboard Interaktif (grafik bebas)', to: '/dashboard' }, { label: 'Shipment', to: '/shipment' }, { label: 'ETA Rakor & Keterlambatan', to: '/eta' }, { label: 'Linimasa Tahap', to: '/linimasa' }, { label: 'Pasokan PLTU', to: '/pltu' },
     { label: 'Realisasi', children: [{ label: 'Ringkasan Realisasi', to: '/realisasi' }, { label: 'Per Bulan', children: BULAN.map(b => ({ label: b, to: '/realisasi/' + b })) },
       sheet('Realisasi PLTU'), sheet('Realisasi Mitra Tambang'), sheet('Realisasi Mitra Transport'),
       { label: 'Rekap (data mentah)', children: [sheet('Per PLTU Rekap'), sheet('Per IPP Rekap'), sheet('Data running (SUM)'), sheet('Data running (QTY)')] }] } ] },
@@ -39,5 +39,6 @@ export const bisaKualitas = (_u?: { id: string; nama?: string } | null) => true 
 export const bisaRiwayat = (u?: { id: string; nama?: string } | null) => boleh('riwayat', u)
 const MENU_PERAN: Record<string, Peran> = { 'ODS Transport': 'odsTransport', 'ODS Batubara': 'odsBatubara', 'Marine Tracking': 'marine' }
 export const navFor = (admin: boolean, kualitas = false, u?: { id: string; nama?: string } | null) => NAV.filter(n => (admin || n.label !== 'Data') && (kualitas || n.label !== 'Kualitas') && (!MENU_PERAN[n.label] || !u || boleh(MENU_PERAN[n.label], u)))
+  .map(n => n.label === 'ODS' ? { ...n, children: n.children?.filter(c => !MENU_PERAN[c.label] || !u || boleh(MENU_PERAN[c.label], u)) } : n).filter(n => !n.children || n.children.length > 0)
   .map(n => n.label === 'Shipping Instruction' && u && !boleh('buatSI', u) ? { ...n, children: n.children?.filter(c => c.to !== '/si/dari-dokumen') } : n)
   .map(n => n.label === 'Data' ? { ...n, children: [{ label: 'Setelan', to: '/setelan' }, ...(n.children ?? []).slice(0, 2), { label: 'Hak Akses', to: '/hak-akses' }, ...(u && boleh('riwayat', u) ? [{ label: 'Riwayat Perubahan', to: '/riwayat' }] : []), ...(n.children ?? []).slice(2)] } : n)

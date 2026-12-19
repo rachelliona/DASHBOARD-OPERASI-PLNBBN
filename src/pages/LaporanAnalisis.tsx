@@ -17,7 +17,7 @@ const kemarinDari = (d: string) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5
 const cacheK = new Map<string, Ship[] | null>()
 
 /** Sub-halaman Analisis di Laporan Harian: satu kartu analisis untuk tiap bagian laporan (sama urutannya dengan slide). */
-export default function LaporanAnalisis({ b, rows }: { b: string; rows: any[] }) {
+export default function LaporanAnalisis({ b, rows, mode = 'hari' }: { b: string; rows: any[]; mode?: 'hari' | 'bagian' }) {
   const { months, asOf, bulanAktif } = useStore(); const { sheet } = useDashSheet()
   const tgl = asOf || hariIniWib(), tKem = kemarinDari(tgl)
   const [kem, setKem] = useState<Ship[] | null | undefined>(cacheK.get(tKem + b))
@@ -45,11 +45,11 @@ export default function LaporanAnalisis({ b, rows }: { b: string; rows: any[] })
       <div className="va-exec-h"><Sparkles size={16} /> Ringkasan analisis · data per {h.tanggal} · diperbarui otomatis setiap data sheet berubah</div>
       <div className="va-exec-t">{h.ringkasan.map((r, i) => <p key={i}>{r}</p>)}</div>
       <div className="flex flex-wrap items-center gap-2 mt-3">
-        {(['kritis', 'waspada', 'baik'] as const).map(s => <button key={s} className={'fchip' + (fokus === s ? ' on' : '')} style={{ ['--c' as any]: SC[s] }} onClick={() => setFokus(fokus === s ? '' : s)}>{TL[s]} <b>{jml(s)}</b></button>)}
+        {mode === 'bagian' && (['kritis', 'waspada', 'baik'] as const).map(s => <button key={s} className={'fchip' + (fokus === s ? ' on' : '')} style={{ ['--c' as any]: SC[s] }} onClick={() => setFokus(fokus === s ? '' : s)}>{TL[s]} <b>{jml(s)}</b></button>)}
         <span className="text-[11px] text-slate-400">{kem === undefined ? 'Memuat data kemarin…' : h.adaKemarin ? 'Dibandingkan dengan data kemarin' : 'Data kemarin tidak tersedia — perbandingan harian dilewati'}</span>
         <span className="flex-1" /><button className="pbtn" onClick={sal} title="Salin analisis singkat, siap tempel ke WhatsApp">{salin ? <Check size={14} /> : <Copy size={14} />}{salin ? 'Tersalin' : 'Salin analisis (WhatsApp)'}</button>
       </div></section>
-    <div className="la-top">
+    {mode === 'hari' && <><div className="la-top">
       <section className="la-brief"><div className="va-exec-h"><Sparkles size={15} /> Briefing hari ini</div><p className="la-salam">{brief.salam}</p>{brief.paragraf.map((p, i) => <p key={i}>{p}</p>)}<p className="opacity-70">{brief.penutup}</p></section>
       <section className="la-tin"><div className="va-exec-h" style={{ color: '#fda4af' }}><ListChecks size={15} /> Tindakan hari ini ({tin.length})</div>
         {tin.length === 0 ? <p className="text-xs text-emerald-300">Tidak ada hal mendesak.</p> : <ol>{(semuaT ? tin : tin.slice(0, 6)).map((t, i) => <TinItem key={i} t={t} buka={() => t.kapal && kapalList(t.judul, t.kapal.map(s => ({ s, ket: s.stage ?? '' })))} />)}</ol>}
@@ -57,8 +57,8 @@ export default function LaporanAnalisis({ b, rows }: { b: string; rows: any[] })
     </div>
     {ev && <section className="la-ev">{ev.map(e => <button key={e.k} className="la-evb" disabled={!e.kapal.length} onClick={() => kapalList(`${e.label} sejak kemarin`, e.kapal)}><span className="la-evi">{IK[e.k]}</span><span><b>{e.kapal.length}</b> {e.label.toLowerCase()}</span>{e.mt > 0 && <i>{Math.round(e.mt).toLocaleString('id-ID')} MT</i>}</button>)}</section>}
     {konteksMusim(h.pos.bulanIdx, h.pos.hariKe).length > 1 && <div className="la-musim">{konteksMusim(h.pos.bulanIdx, h.pos.hariKe).slice(1).map(k => <span key={k}>🌦 {k}</span>)}</div>}
-    <h3 className="la-sub">Analisis per bagian laporan</h3>
-    <div className="la-grid">{tampil.map(x => <Kartu key={x.id} x={x} />)}</div>
+    </>}
+    {mode === 'bagian' && <div className="la-grid">{tampil.map(x => <Kartu key={x.id} x={x} />)}</div>}
     <p className="text-[10px] text-slate-500 mt-3">Cara baca: "laju waktu" = persentase hari yang sudah lewat di bulan ini; bagian dinilai <b>sesuai jalur</b> bila persentase loading tidak lebih dari 5 poin di bawah laju waktu. Angka bulan berjalan mengikuti sheet DASHBOARD bila tersedia; rincian per PLTU dari sheet bulanan. Dihitung otomatis di perangkat Anda.</p>
   </div>
 }

@@ -6,7 +6,8 @@ describe('Hak akses terpusat', () => {
   it('bisa diubah; racel tetap admin; * = semua', () => {
     setAkses({ admin: [], odsBatubara: ['andara'], koreksiBesar: ['*'] })
     expect(isAdmin({ id: 'racel' })).toBe(true); expect(boleh('odsBatubara', { id: 'billy' })).toBe(false); expect(boleh('koreksiBesar', { id: 'siapa' })).toBe(true)
-    expect(navFor(false, false, { id: 'billy' }).some(n => n.label === 'ODS Batubara')).toBe(false)
+    const semua = navFor(false, false, { id: 'billy' }).flatMap(n => [n, ...(n.children ?? [])]); expect(semua.some(n => n.label === 'ODS Batubara')).toBe(false)
+    expect(navFor(false, false, { id: 'andara' }).flatMap(n => [n, ...(n.children ?? [])]).some(n => n.label === 'ODS Batubara')).toBe(true)
     setAkses({})
   })
 })

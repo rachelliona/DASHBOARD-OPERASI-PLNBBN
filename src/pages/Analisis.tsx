@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Brain, Download, History, LineChart, Search, Sparkles } from 'lucide-react'
 import { useDetail } from '../components/Detail'
 import { analisisPasokan, type Kat, type Temuan } from '../domain/analis'
@@ -49,24 +50,29 @@ const KAT_L: Record<Kat, string> = { tahap: 'Hambatan tahap', pasokan: 'Risiko p
 const SEVC: Record<string, string> = { tinggi: '#fb7185', sedang: '#fbbf24', rendah: '#38bdf8' }
 const mtf = (n: number) => fmtNum(Math.round(n)) + ' MT'
 export default function Analisis() {
-  const { months, monthly, bulanAktif, asOf } = useStore(); const { b, bar, md, bulanIdx } = useBulan()
-  const [tab, setTab] = useState<'va' | 'kapal'>('va'); const [reg, setReg] = useState(''); const [lebih, setLebih] = useState(false); const [buka, setBuka] = useState<Set<string>>(new Set()); const [pAll, setPAll] = useState(false)
+  const { b, bar, md, bulanIdx } = useBulan()
+  return <><PageHead icon={Brain} color="#a78bfa" title="Analisis per Kapal" month={`${b} 2026`} sub="Per shipment: telat dari ETA, lama muat, tiba tapi belum bongkar, dan lama bongkar — lengkap dengan dugaan penyebab dan tindak lanjut." />{bar}
+    <Link to="/analis-operasi" className="va-data block mb-3 no-print">✨ Analisis pola, kasus serupa, briefing harian, dan tindakan hari ini ada di menu <b>Analis Operasi</b> →</Link>
+    <PerKapal b={b} md={md} bulanIdx={bulanIdx} /></>
+}
+
+/** Analis Virtual: pola masalah, kasus serupa, prognosa — dipakai di halaman Analis Operasi. */
+export function AnalisVirtual({ b, md }: { b: string; md: { ships: Ship[] } | null }) {
+  const { months, monthly, bulanAktif, asOf } = useStore()
+  const [reg, setReg] = useState(''); const [lebih, setLebih] = useState(false); const [buka, setBuka] = useState<Set<string>>(new Set()); const [pAll, setPAll] = useState(false)
   const det = useDetail(); const ref = asOf ? Date.parse(asOf) : todayRef()
   const hasil = useMemo(() => { if (!md) return null; const m: Record<string, { ships: Ship[] }> = { ...months }; if (monthly) m[bulanAktif] = monthly; m[b] = md; return analisisPasokan({ bulan: b, months: m, ref, wilayah: reg || undefined }) }, [md, months, monthly, bulanAktif, b, ref, reg])
   const lihatKapal = (t: Temuan) => det.open({ variant: 'drawer', wide: true, title: t.judul, sub: `${t.bukti.length} kapal · ${KAT_L[t.kat]}`, color: SEVC[t.sev],
     table: { head: ['Kapal', 'PLTU', 'Mitra', 'Pelabuhan muat', 'Keterangan'], rows: t.bukti.slice(0, 200).map(x => [kapalTxt(x.s), x.s.plant, x.s.mitraReal || '—', x.s.jetty || '—', x.ket]) } })
   const lihatTren = (t: Temuan) => t.tren && det.open({ variant: 'drawer', title: t.tren.judul, color: SEVC[t.sev], trend: { title: t.tren.judul, labels: t.tren.labels, data: t.tren.data, unit: t.tren.unit, color: SEVC[t.sev], ref: t.tren.normal != null ? [{ v: t.tren.normal, l: `normal ${fmtNum(t.tren.normal, 1)}` }] : undefined }, note: t.kasusTeks ?? undefined })
   const toggle = (id: string) => setBuka(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
-  const head = <PageHead icon={Brain} color="#a78bfa" title="Analisis" month={`${b} 2026`} sub="Analis Virtual Pasokan: membaca pola seluruh shipment 2026, membandingkan dengan kasus sebelumnya, lalu menyimpulkan dampak dan rekomendasi." right={tab === 'va' && hasil ? <button className="pbtn" onClick={() => pdfAnalis(hasil, reg, new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ' WIB')}><Download size={14} /> Unduh analisis (PDF)</button> : undefined} />
-  const tabs = <div className="flex flex-wrap items-center gap-2 mb-3 no-print"><div className="seg">{([['va', 'Analis Virtual'], ['kapal', 'Per kapal']] as const).map(([k, l]) => <button key={k} className={'seg-b' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{k === 'va' ? <Sparkles size={13} /> : <ShipIc size={13} />} {l}</button>)}</div>
-    {tab === 'va' && <select aria-label="Wilayah" value={reg} onChange={e => setReg(e.target.value)}><option value="">Semua wilayah</option>{REGIONS.map(r => <option key={r}>{r}</option>)}</select>}</div>
-  if (tab === 'kapal') return <>{head}{bar}{tabs}<PerKapal b={b} md={md} bulanIdx={bulanIdx} /></>
-  if (!md || !hasil) return <>{head}{bar}<Empty /></>
+  const tools = <div className="flex flex-wrap items-center gap-2 mb-3 no-print"><select aria-label="Wilayah" value={reg} onChange={e => setReg(e.target.value)}><option value="">Semua wilayah</option>{REGIONS.map(r => <option key={r}>{r}</option>)}</select><span className="flex-1" />{hasil && <button className="pbtn" onClick={() => pdfAnalis(hasil, reg, new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ' WIB')}><Download size={14} /> Unduh analisis (PDF)</button>}</div>
+  if (!md || !hasil) return <Empty />
   const utama = hasil.temuan.filter(t => t.kat !== 'data'), dat = hasil.temuan.find(t => t.kat === 'data')
   const tampil = lebih ? utama : utama.slice(0, 6), tinggi = utama.filter(t => t.sev === 'tinggi')
   const kapalKena = new Set(utama.filter(t => t.sev !== 'rendah').flatMap(t => t.bukti.map(x => x.s.id))).size
   const pr = hasil.total.rencana ? (hasil.berjalan ? hasil.total.proyeksi : hasil.total.real) / hasil.total.rencana : null
-  return <>{head}{bar}{tabs}
+  return <>{tools}
     <section className="va-exec">
       <div className="va-exec-h"><Sparkles size={16} /> Ringkasan eksekutif</div>
       <div className="va-exec-t">{hasil.ringkasan.map((r, i) => <p key={i}>{r}</p>)}</div>
