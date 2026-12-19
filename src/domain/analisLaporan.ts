@@ -9,7 +9,7 @@ import { REGIONS } from './status'
 export type StatusBag = 'baik' | 'waspada' | 'kritis' | 'info'
 export type Perhatian = { nama: string; ket: string; tone: 'merah' | 'kuning' | 'hijau' | 'abu' }
 export type Bagian = { id: string; judul: string; slide: number; status: StatusBag; headline: string; angka: { l: string; v: string; sub?: string; tone?: Perhatian['tone'] }[]; poin: string[]; perhatian: Perhatian[]; rekom: string[] }
-export type HasilLaporan = { ringkasan: string[]; bagian: Bagian[]; tanggal: string; laju: number; adaKemarin: boolean }
+export type HasilLaporan = { ringkasan: string[]; bagian: Bagian[]; tanggal: string; laju: number; adaKemarin: boolean; pos: { pBl: number; keb: number; bl: number; hariKe: number; hari: number; berjalan: boolean; bulanIdx: number }; wilayahTerlemah: { nama: string; p: number } | null }
 export type Resmi = { konf: number; carry: number; bl: number; ds: number } | null
 
 const H = 864e5
@@ -142,7 +142,8 @@ export function analisisLaporan({ bulan, rows, ships, months, tanggal, resmi, ke
   if (mon) ring.push(mon.headline)
   if (regs.length) { const urut = [...regs].sort((a, z) => (parseFloat(a.angka[0].v) || 0) - (parseFloat(z.angka[0].v) || 0)); ring.push(`Wilayah paling tertinggal: ${urut[0].judul} (${urut[0].angka[0].v}); paling maju: ${urut[urut.length - 1].judul} (${urut[urut.length - 1].angka[0].v}).`) }
   ring.push(kritis.length ? `${kritis.length} bagian berstatus kritis: ${kritis.map(b => b.judul).join(', ')}.` : 'Tidak ada bagian berstatus kritis.')
-  return { ringkasan: ring, bagian, tanggal: tglTxt, laju, adaKemarin: !!kemarin }
+  const wl = rows.length ? [...new Set(rows.map(r => r.wilayah))].filter(w => w && w !== 'Lainnya').map(w => { const rr = rows.filter(r => r.wilayah === w); const k = sum(rr, 'target') + sum(rr, 'carryOver'); return { nama: w as string, p: k ? sum(rr, 'bl') / k : 1, k } }).filter(x => x.k > 0).sort((a, z) => a.p - z.p)[0] ?? null : null
+  return { ringkasan: ring, bagian, tanggal: tglTxt, laju, adaKemarin: !!kemarin, pos: { pBl, keb: kebT, bl: T.bl, hariKe, hari, berjalan, bulanIdx: bi }, wilayahTerlemah: wl ? { nama: wl.nama, p: wl.p } : null }
 }
 
 function tone(s: StatusBag): Perhatian['tone'] { return s === 'baik' ? 'hijau' : s === 'waspada' ? 'kuning' : s === 'kritis' ? 'merah' : 'abu' }
