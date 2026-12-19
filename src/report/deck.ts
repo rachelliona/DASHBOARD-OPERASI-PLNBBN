@@ -54,10 +54,10 @@ function slide1(d: DeckIn): Slide {
   const blok = (x: number, tt: string, bgc: string, ital: boolean, a: number, ar: number, b: number, bp: number | null) => {
     els.push(R(x, 419, 253, 142, bgc), T(x, 421, 253, 18, tt, 12.5, { bold: true, italic: ital, align: 'c', va: 'm' }),
       R(x + 4, 442, 245, 21, '#f4c09a'), T(x + 4, 442, 245, 21, 'Terkontrak', 13, { color: '#fff', align: 'c', va: 'm' }),
-      R(x + 4, 463, 245, 33, '#d9772a'), T(x + 4, 463, bp == null ? 245 : 170, 33, n0(a), 26, { color: '#fff', bold: true, align: 'c', va: 'm' }),
+      R(x + 4, 463, 245, 33, '#d9772a'), T(x + 4, 463, ar < 0 ? 245 : 170, 33, n0(a), 26, { color: '#fff', bold: true, align: 'c', va: 'm' }),
       R(x + 4, 502, 245, 19, '#c9d9a0'), T(x + 4, 502, 245, 19, 'Realisasi', 13, { color: '#fff', align: 'c', va: 'm' }),
-      R(x + 4, 521, 245, 34, '#7a933e'), T(x + 4, 521, 170, 34, n0(b), 26, { color: '#fff', bold: true, align: 'c', va: 'm' }),
-      R(x + 176, 521, 73, 34, '#4d5f25'), T(x + 176, 521, 73, 34, pc0(bp), 20, { color: '#fff', bold: true, italic: true, align: 'c', va: 'm' }))
+      R(x + 4, 521, 245, 34, '#7a933e'), T(x + 4, 521, bp == null ? 245 : 170, 34, n0(b), 26, { color: '#fff', bold: true, align: 'c', va: 'm' }))
+    if (bp != null) els.push(R(x + 176, 521, 73, 34, '#4d5f25'), T(x + 176, 521, 73, 34, pc0(bp), 20, { color: '#fff', bold: true, italic: true, align: 'c', va: 'm' }))
     if (ar >= 0) { els.push(R(x + 176, 463, 73, 33, '#8a4a14'), T(x + 176, 463, 73, 33, pc0(ar), 20, { color: '#fff', bold: true, italic: true, align: 'c', va: 'm' })) }
   }
   blok(11, 'Volume  RKAP', '#e3dcea', false, k.rkapTerkontrak, pct(k.rkapTerkontrak, k.targetRkap) ?? -1, k.rkapRealisasi, pct(k.rkapRealisasi, k.targetRkap))
