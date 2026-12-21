@@ -231,3 +231,32 @@ export function semuaForecast(o: { bulan: string; months: Record<string, { ships
   const pred = prediksiKapal(ships, o.ref, n, akhir)
   return { pred, rencana: analisisPerencanaan(ships, pred, n, o.ref, akhir, o.kebutuhan, riwayat), sebab: analisisPenyebab(ships, pred, n, o.ref), gagal: analisisGagal(ships, pred, o.ref, akhir, riwayat), akhir }
 }
+
+// ───────────────────────── 4. Simulasi what-if (digital twin sederhana) ─────────────────────────
+export type Skenario = { pelabuhan: { nama: string; hari: number } | null; pltu: { nama: string; hari: number } | null; cuaca: number; alih: { id: string; ke: string }[]; batal: string[]; tambahan: { pltu: string; mt: number; tuntas: number }[] }
+export const SKENARIO_KOSONG: Skenario = { pelabuhan: null, pltu: null, cuaca: 0, alih: [], batal: [], tambahan: [] }
+export type HasilSim = { baris: { pltu: string; wilayah: string; rencana: number; awal: number; sim: number }[]; total: { rencana: number; awal: number; sim: number }; geser: { s: Ship; dari: number | null; ke: number | null }[]; masuk: { s: Ship; dari: number | null; ke: number | null }[] }
+export function simulasi(ships: Ship[], pred: Prediksi[], akhirBulan: number, sk: Skenario): HasilSim {
+  const aktif = ships.filter(s => !batal(s))
+  const ren = new Map<string, number>(), done = new Map<string, number>()
+  for (const s of aktif) { ren.set(s.plant, (ren.get(s.plant) ?? 0) + (s.jumlah ?? 0)); if (s.ms[9] != null && s.ms[9] < akhirBulan) done.set(s.plant, (done.get(s.plant) ?? 0) + (s.ds ?? s.bl ?? s.jumlah ?? 0)) }
+  const awal = new Map<string, number>(), sim = new Map<string, number>(); const geser: HasilSim['geser'] = [], masuk: HasilSim['masuk'] = []
+  for (const p of pred) {
+    const v = vol(p.s); if (p.tuntas50 != null && p.tuntas50 < akhirBulan) awal.set(p.s.plant, (awal.get(p.s.plant) ?? 0) + v)
+    if (sk.batal.includes(p.s.id)) { if (p.tuntas50 != null && p.tuntas50 < akhirBulan) geser.push({ s: p.s, dari: p.tuntas50, ke: null }); continue }
+    let t = p.tuntas50; if (t == null) continue
+    let pl = p.s.plant
+    if (sk.pelabuhan && sk.pelabuhan.hari && p.tahapKini < 4 && bersih(p.s.jetty) === sk.pelabuhan.nama) t += sk.pelabuhan.hari * H
+    const al = sk.alih.find(a => a.id === p.s.id); if (al) { pl = al.ke; t += 1 * H }
+    if (sk.pltu && sk.pltu.hari && p.tahapKini < 8 && pl === sk.pltu.nama) t += sk.pltu.hari * H
+    if (sk.cuaca && p.tahapKini < 6) t += sk.cuaca * H
+    if (t < akhirBulan) sim.set(pl, (sim.get(pl) ?? 0) + v)
+    const sebelum = (p.tuntas50 ?? Infinity) < akhirBulan, sesudah = t < akhirBulan
+    if (v > 0 && sebelum && !sesudah) geser.push({ s: p.s, dari: p.tuntas50, ke: t }); if (v > 0 && !sebelum && sesudah) masuk.push({ s: p.s, dari: p.tuntas50, ke: t })
+  }
+  for (const x of sk.tambahan) if (x.tuntas < akhirBulan) sim.set(x.pltu, (sim.get(x.pltu) ?? 0) + x.mt)
+  const pl = new Set([...ren.keys(), ...sim.keys()])
+  const baris = [...pl].filter(Boolean).map(p => ({ pltu: p, wilayah: regionOf(p) ?? 'Lainnya', rencana: ren.get(p) ?? 0, awal: (done.get(p) ?? 0) + (awal.get(p) ?? 0), sim: (done.get(p) ?? 0) + (sim.get(p) ?? 0) }))
+  const tot = (k: 'rencana' | 'awal' | 'sim') => baris.reduce((a, b) => a + b[k], 0)
+  return { baris, total: { rencana: tot('rencana'), awal: tot('awal'), sim: tot('sim') }, geser, masuk }
+}

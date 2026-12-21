@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, CalendarClock, CheckCircle2, CircleSlash, GitBranch, Lightbulb, Search, Ship as ShipIc, Timer, XCircle } from 'lucide-react'
+import { AlertTriangle, CalendarClock, FlaskConical, CheckCircle2, CircleSlash, GitBranch, Lightbulb, Search, Ship as ShipIc, Timer, XCircle } from 'lucide-react'
 import { useStore } from '../store'
 import { useDetail } from '../components/Detail'
-import { semuaForecast, nmKapal, tgl, type KasusGagal, type Prediksi } from '../domain/forecast'
+import { semuaForecast, nmKapal, tgl, simulasi, SKENARIO_KOSONG, type HasilSim, type KasusGagal, type Prediksi, type Skenario } from '../domain/forecast'
 import type { Ship } from '../domain/monthly'
 import { regionOf } from '../domain/monthly'
 import { useDashSheet } from './useDashSheet'
@@ -118,4 +118,62 @@ export function RingkasTiga({ b, buka }: { b: string; buka: (t: 'rencana' | 'seb
     <K k="sebab" ic={<GitBranch size={14} />} t="Penyebab terlambat" v={top ? `${Math.round(top.pct * 100)}% karena ${top.nama.toLowerCase()}` : 'Tidak ada keterlambatan berarti'} d={`${fc.sebab.uraian.length} kapal terlambat > 1 hari dari ETA Rakor`} c="#a78bfa" />
     <K k="gagal" ic={<CircleSlash size={14} />} t="Jika shipment gagal" v={`${fc.gagal.length} kapal berisiko gagal`} d={fc.gagal[0] ? `Terbesar: ${nmKapal(fc.gagal[0].p.s)} → ${fc.gagal[0].dampak.pltu} (${n0(fc.gagal[0].dampak.mt)} MT)` : 'Tidak ada kapal berisiko gagal'} c={fc.gagal.length ? RC.tinggi : RC.rendah} />
   </div>
+}
+
+// ───────────── Simulasi what-if ─────────────
+export function TabSimulasi({ b }: { b: string }) {
+  const fc = useForecast(b); const { months, monthly, bulanAktif } = useStore()
+  const [sk, setSk] = useState<Skenario>(SKENARIO_KOSONG); const [kapal, setKapal] = useState(''); const [ke, setKe] = useState('')
+  const [tbPl, setTbPl] = useState(''); const [tbMt, setTbMt] = useState(7500); const [tbHari, setTbHari] = useState(7)
+  const ships = (b === bulanAktif ? monthly?.ships : (months as any)[b]?.ships) as Ship[] | undefined
+  const jetties = useMemo(() => [...new Set((fc?.pred ?? []).filter(p => p.tahapKini < 4).map(p => (p.s.jetty || '').replace(/['"`]+/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean))].sort(), [fc])
+  const plants = useMemo(() => [...new Set((ships ?? []).map(s => s.plant).filter(Boolean))].sort(), [ships])
+  const h = useMemo(() => fc && ships ? simulasi(ships, fc.pred, fc.akhir, sk) : null, [fc, ships, sk])
+  if (!fc || !h) return null
+  const pc = (a: number, r: number) => r ? Math.round(a / r * 100) : 0
+  const ubah = h.baris.filter(x => Math.abs(x.sim - x.awal) > 1).sort((a, z) => (a.sim - a.awal) - (z.sim - z.awal))
+  const d = h.total.sim - h.total.awal, aktif = !!(sk.pelabuhan?.hari || sk.pltu?.hari || sk.cuaca || sk.alih.length || sk.batal.length || sk.tambahan.length)
+  const kp = fc.pred.filter(p => (p.tuntas50 ?? 0) > 0).sort((a, z) => nmKapal(a.s).localeCompare(nmKapal(z.s)))
+  const set = (p: Partial<Skenario>) => setSk(s => ({ ...s, ...p }))
+  return <div className="fc">
+    <Judul ic={<FlaskConical size={18} />} t="Simulasi what-if (digital twin pasokan)" d="Ubah kondisi di bawah, SIGAP langsung menghitung ulang perkiraan tuntas bongkar setiap kapal dan dampaknya ke realisasi tiap PLTU bulan ini." />
+    <div className="sim-g">
+      <section className="fc-sec sim-c"><h4>Skenario</h4>
+        <label>Pelabuhan muat terganggu<div className="sim-r"><select value={sk.pelabuhan?.nama ?? ''} onChange={e => set({ pelabuhan: e.target.value ? { nama: e.target.value, hari: sk.pelabuhan?.hari || 3 } : null })}><option value="">— pilih pelabuhan —</option>{jetties.map(j => <option key={j}>{j}</option>)}</select>{sk.pelabuhan && <><input type="range" min={0} max={10} value={sk.pelabuhan.hari} onChange={e => set({ pelabuhan: { ...sk.pelabuhan!, hari: +e.target.value } })} /><b>+{sk.pelabuhan.hari} hr</b></>}</div></label>
+        <label>Antrean / gangguan di PLTU<div className="sim-r"><select value={sk.pltu?.nama ?? ''} onChange={e => set({ pltu: e.target.value ? { nama: e.target.value, hari: sk.pltu?.hari || 3 } : null })}><option value="">— pilih PLTU —</option>{plants.map(j => <option key={j}>{j}</option>)}</select>{sk.pltu && <><input type="range" min={0} max={10} value={sk.pltu.hari} onChange={e => set({ pltu: { ...sk.pltu!, hari: +e.target.value } })} /><b>+{sk.pltu.hari} hr</b></>}</div></label>
+        <label>Cuaca buruk — semua pelayaran tertunda<div className="sim-r"><input type="range" min={0} max={7} value={sk.cuaca} onChange={e => set({ cuaca: +e.target.value })} /><b>+{sk.cuaca} hr</b></div></label>
+        <label>Alihkan kapal<div className="sim-r"><select value={kapal} onChange={e => setKapal(e.target.value)}><option value="">— kapal —</option>{kp.map(p => <option key={p.s.id} value={p.s.id}>{nmKapal(p.s)} → {p.s.plant}</option>)}</select><select value={ke} onChange={e => setKe(e.target.value)}><option value="">— ke PLTU —</option>{plants.map(j => <option key={j}>{j}</option>)}</select><button className="pbtn" disabled={!kapal || !ke} onClick={() => { set({ alih: [...sk.alih.filter(a => a.id !== kapal), { id: kapal, ke }] }); setKapal('') }}>Tambah</button><button className="pbtn" disabled={!kapal} onClick={() => { set({ batal: [...new Set([...sk.batal, kapal])] }); setKapal('') }}>Batalkan kapal</button></div></label>
+        <label>Tambah kapal baru<div className="sim-r"><select value={tbPl} onChange={e => setTbPl(e.target.value)}><option value="">— PLTU —</option>{plants.map(j => <option key={j}>{j}</option>)}</select><input type="number" min={1000} step={500} value={tbMt} onChange={e => setTbMt(+e.target.value)} style={{ width: 90 }} aria-label="Volume MT" /><span className="text-[11px] opacity-70">MT, tuntas dalam</span><input type="number" min={1} max={40} value={tbHari} onChange={e => setTbHari(+e.target.value)} style={{ width: 56 }} aria-label="Hari" /><span className="text-[11px] opacity-70">hari</span><button className="pbtn" disabled={!tbPl} onClick={() => set({ tambahan: [...sk.tambahan, { pltu: tbPl, mt: tbMt, tuntas: Date.now() + tbHari * 864e5 }] })}>Tambah</button></div></label>
+        {(sk.alih.length > 0 || sk.batal.length > 0 || sk.tambahan.length > 0) && <ul className="sim-l">
+          {sk.alih.map(a => { const p = fc.pred.find(x => x.s.id === a.id); return <li key={'a' + a.id}>⇄ {p ? nmKapal(p.s) : a.id}: {p?.s.plant} → <b>{a.ke}</b><button onClick={() => set({ alih: sk.alih.filter(x => x.id !== a.id) })} aria-label="Hapus">×</button></li> })}
+          {sk.batal.map(id => { const p = fc.pred.find(x => x.s.id === id); return <li key={'b' + id}>✕ Batal: {p ? nmKapal(p.s) : id}<button onClick={() => set({ batal: sk.batal.filter(x => x !== id) })} aria-label="Hapus">×</button></li> })}
+          {sk.tambahan.map((t, i) => <li key={'t' + i}>＋ Kapal baru {n0(t.mt)} MT → <b>{t.pltu}</b>, tuntas {tgl(t.tuntas)}<button onClick={() => set({ tambahan: sk.tambahan.filter((_, k) => k !== i) })} aria-label="Hapus">×</button></li>)}
+        </ul>}
+        <button className="va-link mt-2" onClick={() => setSk(SKENARIO_KOSONG)}>Reset skenario</button>
+      </section>
+      <section className="fc-sec"><h4>Hasil simulasi</h4>
+        <div className="fc-kpi" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>
+          <div><span>Proyeksi tanpa skenario</span><b>{pc(h.total.awal, h.total.rencana)}%</b><i>{n0(h.total.awal)} MT</i></div>
+          <div><span>Proyeksi dengan skenario</span><b style={{ color: d < 0 ? RC.tinggi : d > 0 ? RC.rendah : undefined }}>{pc(h.total.sim, h.total.rencana)}%</b><i>{n0(h.total.sim)} MT</i></div>
+          <div><span>Perubahan</span><b style={{ color: d < 0 ? RC.tinggi : d > 0 ? RC.rendah : undefined }}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{n0(Math.abs(d))}</b><i>MT bulan ini</i></div>
+        </div>
+        {!aktif ? <p className="text-[12.5px] opacity-70 mt-3">Pilih satu atau beberapa skenario di kiri untuk melihat dampaknya.</p> : <>
+          <p className="sim-kes">{kesimpulan(h, ubah, d)}</p>
+          {ubah.length > 0 && <table className="dt fc-t mt-2"><thead><tr><th className="text-left">PLTU</th><th>Rencana</th><th>Tanpa skenario</th><th>Dengan skenario</th><th>Selisih</th></tr></thead>
+            <tbody>{ubah.slice(0, 15).map(x => <tr key={x.pltu}><td className="text-left font-semibold">{x.pltu}<div className="text-[10.5px] opacity-60 font-normal">{x.wilayah}</div></td><td>{n0(x.rencana)}</td><td>{x.rencana ? pc(x.awal, x.rencana) + '%' : n0(x.awal)}</td><td style={{ color: x.sim < x.awal ? RC.tinggi : RC.rendah }}>{x.rencana ? pc(x.sim, x.rencana) + '%' : n0(x.sim)}</td><td style={{ color: x.sim < x.awal ? RC.tinggi : RC.rendah }}>{x.sim > x.awal ? '+' : '−'}{n0(Math.abs(x.sim - x.awal))}</td></tr>)}</tbody></table>}
+          {h.geser.length > 0 && <div className="mt-3"><h4 className="text-[11px] font-extrabold uppercase opacity-70 mb-1">Kapal yang bergeser ke bulan depan ({h.geser.length})</h4><ul className="sim-l">{h.geser.slice(0, 10).map(g => <li key={g.s.id}>{nmKapal(g.s)} → {g.s.plant} · {n0(g.s.bl ?? g.s.jumlah ?? 0)} MT{g.ke ? ` · tuntas ${tgl(g.ke)}` : ' · batal'}</li>)}</ul></div>}
+          {h.masuk.length > 0 && <div className="mt-3"><h4 className="text-[11px] font-extrabold uppercase opacity-70 mb-1">Kapal yang jadi masuk bulan ini ({h.masuk.length})</h4><ul className="sim-l">{h.masuk.slice(0, 10).map(g => <li key={g.s.id}>{nmKapal(g.s)} · tuntas {tgl(g.ke)}</li>)}</ul></div>}
+        </>}
+      </section>
+    </div>
+  </div>
+}
+function kesimpulan(h: HasilSim, ubah: HasilSim['baris'], d: number) {
+  if (!ubah.length && !d) return 'Skenario ini tidak mengubah realisasi bulan ini — kapal yang terdampak tetap tuntas sebelum akhir bulan, atau memang sudah diperkirakan lewat bulan.'
+  const turun = ubah.filter(x => x.sim < x.awal), naik = ubah.filter(x => x.sim > x.awal)
+  let t = `Dengan skenario ini realisasi bulan ini ${d < 0 ? 'turun' : 'naik'} ${n0(Math.abs(d))} MT.`
+  if (turun.length) t += ` Paling terdampak: ${turun.slice(0, 3).map(x => x.rencana > 0 ? `${x.pltu} (${Math.round(x.awal / x.rencana * 100)}% → ${Math.round(x.sim / x.rencana * 100)}%)` : `${x.pltu} (−${n0(x.awal - x.sim)} MT)`).join(', ')}.`
+  if (naik.length) t += ` Bertambah: ${naik.slice(-3).map(x => x.pltu).join(', ')}.`
+  if (h.geser.length) t += ` ${h.geser.length} kapal bergeser ke bulan depan.`
+  return t
 }
