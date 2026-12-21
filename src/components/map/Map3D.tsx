@@ -38,8 +38,8 @@ export default function Map3D({ rows, color, sel, onSel, showShips: ships0, reg,
       let gerak = false
       for (const k of ['lon', 'lat', 'zoom', 'yaw', 'pitch'] as const) { const d = tg[k] - cm[k]; if (Math.abs(d) > 1e-4) { cm[k] += d * 0.14; dirty.current = true; gerak = true } }
       if (!p.anim && !dirty.current) return
-      // hemat CPU/GPU: animasi latar (denyut, putar otomatis) cukup ±12 fps; 60 fps hanya saat pengguna menggeser/zoom
-      if (!gerak && now - lastDraw < 80) return
+      // hemat CPU/GPU: animasi latar (denyut, putar otomatis) cukup ±30 fps; 60 fps hanya saat pengguna menggeser/zoom
+      if (!gerak && now - lastDraw < 33) return
       lastDraw = now; dirty.current = false
       const S = (W / 54) * cm.zoom, T = now, cp = Math.cos(cm.pitch)
       ctx.clearRect(0, 0, W, H)
