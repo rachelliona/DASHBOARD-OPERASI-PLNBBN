@@ -260,3 +260,41 @@ export function simulasi(ships: Ship[], pred: Prediksi[], akhirBulan: number, sk
   const tot = (k: 'rencana' | 'awal' | 'sim') => baris.reduce((a, b) => a + b[k], 0)
   return { baris, total: { rencana: tot('rencana'), awal: tot('awal'), sim: tot('sim') }, geser, masuk }
 }
+
+// ───────────────────────── 5. Register risiko: antisipasi & penanggulangan per kapal ─────────────────────────
+/** Playbook per tahap: [antisipasi (sebelum terjadi), penanggulangan (bila sudah terjadi), PIC]. */
+export const PLAYBOOK_TAHAP: [string, string, string][] = [
+  ['Konfirmasi posisi & kesiapan kapal ke mitra H-3 laycan.', 'Minta kapal pengganti atau geser laycan; kabari PLTU tujuan.', 'Mitra / Pengendalian Operasi'],
+  ['Pesan slot sandar ke pengelola pelabuhan; atur jarak kedatangan kapal.', 'Alihkan ke pelabuhan muat alternatif bila antrean > 3 hari.', 'Mitra / Pengelola pelabuhan'],
+  ['Pastikan stok di stockpile & dokumen muat siap sebelum kapal sandar.', 'Eskalasi ke mitra; minta jadwal mulai muat pasti.', 'Mitra'],
+  ['Minta komitmen loading rate harian dari mitra.', 'Minta tambahan alat/shift muat; eskalasi bila di bawah komitmen.', 'Mitra'],
+  ['Siapkan draft B/L, COA, dan SPB sebelum muat selesai.', 'Kejar surveyor & syahbandar; eskalasi ke mitra/shipper.', 'Mitra / Surveyor'],
+  ['Beri buffer ETA sesuai musim; pantau cuaca BMKG & AIS harian.', 'Perbarui ETA ke PLTU; siapkan opsi pengalihan bila molor jauh.', 'Transporter / Pengendalian Operasi'],
+  ['Koordinasi slot sandar dengan PLTU sebelum kapal tiba.', 'Minta prioritas bongkar atau alihkan kapal ke PLTU lain di wilayah sama.', 'PLTU / Pengendalian Operasi'],
+  ['Pastikan alat bongkar & ruang stockpile PLTU siap.', 'Eskalasi ke PLTU; jadwalkan ulang kapal berikutnya.', 'PLTU'],
+  ['Pantau produktivitas bongkar harian.', 'Minta tambahan alat/shift bongkar; cek kondisi conveyor.', 'PLTU'],
+]
+export type BarisRisiko = { id: string; s: Ship; risiko: Risiko; kategori: string[]; masalah: string; penyebab: string; antisipasi: string; tanggulangi: string; pic: string; dampak: string; tiba: number | null; tuntas: number | null; mt: number }
+export function registerRisiko(fc: { pred: Prediksi[]; sebab: Penyebab; gagal: KasusGagal[] }): BarisRisiko[] {
+  const ur = new Map(fc.sebab.uraian.map(u => [u.s.id, u])); const gg = new Map(fc.gagal.map(g => [g.p.s.id, g]))
+  const out: BarisRisiko[] = []
+  for (const p of fc.pred) {
+    if (p.risiko === 'rendah' || sudahCO(p.s)) continue
+    const u = ur.get(p.s.id), g = gg.get(p.s.id)
+    const t = u && u.utama >= 0 ? u.utama : p.tahapKini >= 0 && p.tahapKini < 9 && p.lamaKini > p.normalKini ? p.tahapKini : Math.max(0, Math.min(8, p.tahapKini))
+    const kat: string[] = []
+    if ((p.telat50 ?? 0) > 1) kat.push('Terlambat'); if (p.lewatBulan) kat.push('Carry over'); if (g) kat.push('Berisiko gagal'); if (p.basi) kat.push('Data perlu diperbarui'); if (!kat.length) kat.push('Perlu dipantau')
+    const pb = PLAYBOOK_TAHAP[t]
+    const masalah = p.basi ? `Tanggal milestone belum diperbarui (${p.posisi.toLowerCase()} ${f1(p.lamaKini)} hari)` : g ? g.alasanRisiko.replace(/\.$/, '') : (p.telat50 ?? 0) > 1 ? `Diperkirakan tiba ${tgl(p.tiba50)}, +${f1(p.telat50!)} hari dari ETA Rakor` : p.lewatBulan ? `Diperkirakan tuntas ${tgl(p.tuntas50)} (lewat akhir bulan)` : `${p.posisi} lebih lama dari normal`
+    out.push({ id: p.s.id, s: p.s, risiko: p.risiko, kategori: kat, masalah,
+      penyebab: p.basi ? 'Data sheet belum diperbarui' : u?.porsi.length ? u.porsi.slice(0, 2).map(x => `${SEBAB_TAHAP[x.tahap]} (+${f1(x.lebih)} hr)`).join('; ') : `${SEBAB_TAHAP[t]}${p.tahapKini === t && p.lamaKini > p.normalKini ? ` (${f1(p.lamaKini)} hr vs normal ${f1(p.normalKini)})` : ''}`,
+      antisipasi: p.basi ? 'Minta PIC memperbarui tanggal milestone di sheet hari ini.' : [pb[0], g ? 'Siapkan kapal cadangan/donor sejak sekarang dan cek stok PLTU tujuan.' : '', p.lewatBulan ? 'Ajukan prioritas sandar di PLTU agar volume masuk bulan ini.' : '', (p.telat50 ?? 0) > 1 ? 'Kabari PLTU tujuan soal perkiraan tiba baru.' : ''].filter(Boolean).join(' '),
+      tanggulangi: g?.rekomendasi ? `${g.rekomendasi.judul}. ${g.rekomendasi.detail}` : pb[1],
+      pic: p.basi ? 'Admin sheet / Pengendalian Operasi' : pb[2],
+      dampak: g ? `${n0d(g.dampak.mt)} MT · ${g.dampak.pltu} tanpa kapal ini ${Math.round(g.dampak.cukupTanpa * 100)}%` : `${n0d(vol(p.s))} MT ke ${p.s.plant}`,
+      tiba: p.tiba50, tuntas: p.tuntas50, mt: vol(p.s) })
+  }
+  const rk = { tinggi: 0, sedang: 1, rendah: 2 }
+  return out.sort((a, z) => rk[a.risiko] - rk[z.risiko] || (z.kategori.includes('Berisiko gagal') ? 1 : 0) - (a.kategori.includes('Berisiko gagal') ? 1 : 0) || z.mt - a.mt)
+}
+const n0d = (n: number) => Math.round(n).toLocaleString('id-ID')

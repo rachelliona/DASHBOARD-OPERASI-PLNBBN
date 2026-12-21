@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, CalendarClock, FlaskConical, CheckCircle2, CircleSlash, GitBranch, Lightbulb, Search, Ship as ShipIc, Timer, XCircle } from 'lucide-react'
+import { AlertTriangle, CalendarClock, Download, FlaskConical, ShieldAlert, CheckCircle2, CircleSlash, GitBranch, Lightbulb, Search, Ship as ShipIc, Timer, XCircle } from 'lucide-react'
 import { useStore } from '../store'
 import { useDetail } from '../components/Detail'
-import { semuaForecast, nmKapal, tgl, simulasi, SKENARIO_KOSONG, type HasilSim, type KasusGagal, type Prediksi, type Skenario } from '../domain/forecast'
+import { semuaForecast, nmKapal, tgl, simulasi, registerRisiko, SKENARIO_KOSONG, type HasilSim, type KasusGagal, type Prediksi, type Skenario } from '../domain/forecast'
 import type { Ship } from '../domain/monthly'
 import { regionOf } from '../domain/monthly'
 import { useDashSheet } from './useDashSheet'
@@ -176,4 +176,52 @@ function kesimpulan(h: HasilSim, ubah: HasilSim['baris'], d: number) {
   if (naik.length) t += ` Bertambah: ${naik.slice(-3).map(x => x.pltu).join(', ')}.`
   if (h.geser.length) t += ` ${h.geser.length} kapal bergeser ke bulan depan.`
   return t
+}
+
+// ───────────── Register risiko & penanganan ─────────────
+type St = { st: 'belum' | 'proses' | 'selesai'; cat: string; t: number }
+const KR = 'sigap-risiko-status'
+const bacaSt = (): Record<string, St> => { try { return JSON.parse(localStorage.getItem(KR) ?? '{}') } catch { return {} } }
+export function TabRisiko({ b }: { b: string }) {
+  const fc = useForecast(b); const det = useDetail()
+  const [st, setSt] = useState<Record<string, St>>(bacaSt); const [kat, setKat] = useState(''); const [wil, setWil] = useState(''); const [fSt, setFSt] = useState('')
+  const reg = useMemo(() => fc ? registerRisiko(fc) : [], [fc])
+  if (!fc) return null
+  const simpan = (id: string, p: Partial<St>) => setSt(o => { const n = { ...o, [id]: { ...{ st: 'belum', cat: '' }, ...o[id], ...p, t: Date.now() } as St }; try { localStorage.setItem(KR, JSON.stringify(n)) } catch { /* abaikan */ } return n })
+  const KAT = ['Berisiko gagal', 'Terlambat', 'Carry over', 'Data perlu diperbarui']
+  const wils = [...new Set(reg.map(r => regionOf(r.s.plant) ?? 'Lainnya'))]
+  const list = reg.filter(r => (!kat || r.kategori.includes(kat)) && (!wil || (regionOf(r.s.plant) ?? 'Lainnya') === wil) && (!fSt || (st[r.id]?.st ?? 'belum') === fSt))
+  const jml = (k: string) => reg.filter(r => r.kategori.includes(k)).length, stj = (x: string) => reg.filter(r => (st[r.id]?.st ?? 'belum') === x).length
+  const unduh = () => { const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`; const head = ['Risiko', 'Kategori', 'Kapal', 'Mitra', 'PLTU', 'Wilayah', 'MT', 'Masalah', 'Penyebab', 'Antisipasi', 'Penanggulangan', 'PIC', 'Perkiraan tiba', 'Perkiraan tuntas', 'Status', 'Catatan']
+    const rows = reg.map(r => [r.risiko, r.kategori.join(', '), nmKapal(r.s), r.s.mitraReal, r.s.plant, regionOf(r.s.plant) ?? '', Math.round(r.mt), r.masalah, r.penyebab, r.antisipasi, r.tanggulangi, r.pic, tgl(r.tiba), tgl(r.tuntas), st[r.id]?.st ?? 'belum', st[r.id]?.cat ?? ''])
+    const blob = new Blob(['\ufeff' + [head, ...rows].map(r => r.map(esc).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Register-Risiko-${b}-2026.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000) }
+  return <div className="fc">
+    <Judul ic={<ShieldAlert size={18} />} t="Register risiko & penanganan" d="Gabungan ketiga analisis dalam satu daftar kerja: setiap kapal berisiko punya masalah, penyebab, langkah antisipasi (sebelum terjadi), langkah penanggulangan (bila terjadi), PIC, dan status tindak lanjut." />
+    <div className="fc-kpi" style={{ gridTemplateColumns: 'repeat(5,minmax(0,1fr))' }}>
+      <div><span>Kapal berisiko</span><b>{reg.length}</b><i>{reg.filter(r => r.risiko === 'tinggi').length} tinggi · {reg.filter(r => r.risiko === 'sedang').length} sedang</i></div>
+      <div><span>Berisiko gagal</span><b style={{ color: RC.tinggi }}>{jml('Berisiko gagal')}</b><i>perlu keputusan</i></div>
+      <div><span>Terlambat dari ETA</span><b style={{ color: RC.sedang }}>{jml('Terlambat')}</b><i>perlu penanggulangan</i></div>
+      <div><span>Data perlu diperbarui</span><b>{jml('Data perlu diperbarui')}</b><i>milestone belum diisi</i></div>
+      <div><span>Tindak lanjut</span><b style={{ color: RC.rendah }}>{stj('selesai')}/{reg.length}</b><i>{stj('proses')} sedang ditangani</i></div>
+    </div>
+    <div className="flex flex-wrap items-center gap-2">
+      {KAT.map(k => <button key={k} className={'fchip' + (kat === k ? ' on' : '')} style={{ ['--c' as any]: k === 'Berisiko gagal' ? RC.tinggi : k === 'Terlambat' ? RC.sedang : '#94a3b8' }} onClick={() => setKat(kat === k ? '' : k)}>{k} <b>{jml(k)}</b></button>)}
+      <select aria-label="Wilayah" value={wil} onChange={e => setWil(e.target.value)}><option value="">Semua wilayah</option>{wils.map(w => <option key={w}>{w}</option>)}</select>
+      <select aria-label="Status" value={fSt} onChange={e => setFSt(e.target.value)}><option value="">Semua status</option><option value="belum">Belum ditangani</option><option value="proses">Sedang ditangani</option><option value="selesai">Selesai</option></select>
+      <span className="flex-1" /><button className="pbtn" onClick={unduh}><Download size={14} /> Unduh register (Excel/CSV)</button>
+    </div>
+    <div className="rk-list">{list.slice(0, 120).map(r => { const s = st[r.id]?.st ?? 'belum'
+      return <article key={r.id} className={'rk ' + s} style={{ ['--c' as any]: RC[r.risiko] }}>
+        <div className="rk-h"><span className="fc-r">{r.risiko}</span><button className="rk-k" onClick={() => { const p = fc.pred.find(x => x.s.id === r.id); if (p) detKapal(det, p) }}><b>{nmKapal(r.s)}</b><i>{r.s.mitraReal || '—'} → {r.s.plant} · {n0(r.mt)} MT</i></button><span className="rk-kat">{r.kategori.map(k => <em key={k}>{k}</em>)}</span>
+          <select aria-label="Status tindak lanjut" value={s} onChange={e => simpan(r.id, { st: e.target.value as St['st'] })} className={'rk-st ' + s}><option value="belum">Belum ditangani</option><option value="proses">Sedang ditangani</option><option value="selesai">Selesai</option></select></div>
+        <div className="rk-g">
+          <div><h5>Masalah</h5><p>{r.masalah}</p><h5>Penyebab</h5><p>{r.penyebab}</p></div>
+          <div className="rk-a"><h5>Antisipasi</h5><p>{r.antisipasi}</p></div>
+          <div className="rk-t"><h5>Penanggulangan</h5><p>{r.tanggulangi}</p><h5>PIC</h5><p>{r.pic}</p></div>
+        </div>
+        <input className="rk-cat" placeholder="Catatan tindak lanjut (mis. sudah konfirmasi ke mitra jam 10.00)…" defaultValue={st[r.id]?.cat ?? ''} onBlur={e => e.target.value !== (st[r.id]?.cat ?? '') && simpan(r.id, { cat: e.target.value, st: s === 'belum' && e.target.value ? 'proses' : s })} aria-label="Catatan tindak lanjut" />
+      </article> })}</div>
+    {list.length > 120 && <p className="text-[11px] opacity-60">Menampilkan 120 dari {list.length} — gunakan saringan.</p>}
+    <p className="text-[10.5px] opacity-60">Status & catatan tersimpan di perangkat ini. Unduh register untuk dibagikan ke tim atau dibahas di rapat.</p>
+  </div>
 }

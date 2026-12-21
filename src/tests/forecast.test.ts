@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { semuaForecast } from '../domain/forecast'
+import { semuaForecast, registerRisiko } from '../domain/forecast'
 import type { Ship } from '../domain/monthly'
 const D = 864e5
 const sh = (id: string, bln: number, ms: (number | null)[], extra: Partial<Ship> = {}): Ship => ({ id, plant: 'Suralaya', konf: 'bulan', jumlah: 8000, tbbg: 'TB ' + id, status: '', stage: '', si: id, mitraReal: 'BIB', sumber: '', jetty: 'Bunati', transport: '', moda: '', konfRaw: '', eta: null, etaTxt: '', ms: [...ms, ...Array(10 - ms.length).fill(null)], anom: false, bl: 8000, ds: 8000, vol: 8000, ...extra } as any)
@@ -23,5 +23,12 @@ describe('Forecast per kapal', () => {
   })
   it('kasus gagal punya opsi & rekomendasi', () => {
     expect(r.gagal.length).toBeGreaterThan(0); expect(r.gagal[0].rekomendasi).toBeTruthy(); expect(r.gagal[0].opsi.length).toBeGreaterThan(0)
+  })
+  it('register risiko: kapal berisiko punya antisipasi, penanggulangan, PIC; kapal lancar tidak masuk', () => {
+    const reg = registerRisiko(r)
+    const x = reg.find(z => z.id === 'X')!
+    expect(x).toBeTruthy(); expect(x.antisipasi.length).toBeGreaterThan(10); expect(x.tanggulangi.length).toBeGreaterThan(10); expect(x.pic).toBeTruthy()
+    expect(x.kategori).toContain('Berisiko gagal')
+    expect(reg.find(z => z.id === 'Y')).toBeUndefined()
   })
 })
