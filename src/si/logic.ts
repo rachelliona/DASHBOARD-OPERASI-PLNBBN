@@ -115,7 +115,7 @@ export function pelabuhanBongkar(nama: string, notify = '', consignee = ''): str
 }
 
 /** Mitra yang di SI-nya shipper ditulis "Sumber tambang QQ Mitra QQ PT PLN Batubara Niaga" (contoh SI 3594: EBP QQ ABM). */
-export const SHIPPER_QQ_TAMBANG = ['pt arcadia bhumi mineral']
+export const SHIPPER_QQ_TAMBANG = ['pt arcadia bhumi mineral', 'pt trungtum bebatuan cemerlang']
 export function shipperTeks(s: { mitra: string; tambang: string }) {
   const m = (s.mitra || '').trim(), t = (s.tambang || '').trim()
   const depan = t && m && SHIPPER_QQ_TAMBANG.includes(m.toLowerCase()) && t.toLowerCase() !== m.toLowerCase() ? [t] : []
