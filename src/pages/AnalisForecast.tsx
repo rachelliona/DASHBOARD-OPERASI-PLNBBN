@@ -12,11 +12,19 @@ const f1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString('id-ID', { ma
 const RC: Record<string, string> = { tinggi: '#fb7185', sedang: '#fbbf24', rendah: '#34d399' }
 
 /** Satu sumber forecast untuk ketiga tab (dihitung sekali per data). */
-export function useForecast(b: string) {
+/** Satu hasil forecast dipakai bersama semua komponen (tab, Tanya SIGAP, ringkasan) — tidak dihitung berulang. */
+let FC_KEY: unknown[] = [], FC_VAL: ReturnType<typeof semuaForecast> | null = null
+function fcCache(m: Record<string, { ships: Ship[] } | undefined>, b: string, ref: number, keb?: number) {
+  const key = [m[b], ...Object.values(m), b, ref, keb]
+  if (FC_VAL && key.length === FC_KEY.length && key.every((x, i) => x === FC_KEY[i])) return FC_VAL
+  FC_KEY = key; FC_VAL = semuaForecast({ bulan: b, months: m as any, ref, kebutuhan: keb }); return FC_VAL
+}
+export function useForecast(b: string, aktif = true) {
   const { months, monthly, bulanAktif, asOf } = useStore(); const { sheet } = useDashSheet()
-  const ref = asOf ? Date.parse(asOf + 'T12:00:00Z') : Date.now()
+  // waktu acuan dibulatkan per 15 menit agar perhitungan tidak diulang di setiap render
+  const ref = asOf ? Date.parse(asOf + 'T12:00:00Z') : Math.floor(Date.now() / 9e5) * 9e5
   const keb = b === bulanAktif && sheet?.month && sheet.month.bulan === b.toLowerCase() ? sheet.month.konf + sheet.month.carry : undefined
-  return useMemo(() => { const m: Record<string, { ships: Ship[] } | undefined> = { ...months } as any; if (monthly && b === bulanAktif) m[b] = monthly as any; if (!m[b]?.ships?.length) return null; return semuaForecast({ bulan: b, months: m, ref, kebutuhan: keb }) }, [months, monthly, bulanAktif, b, ref, keb])
+  return useMemo(() => { if (!aktif) return null; const m: Record<string, { ships: Ship[] } | undefined> = { ...months } as any; if (monthly && b === bulanAktif) m[b] = monthly as any; if (!m[b]?.ships?.length) return null; return fcCache(m, b, ref, keb) }, [aktif, months, monthly, bulanAktif, b, ref, keb])
 }
 
 const Judul = ({ ic, t, d }: { ic: JSX.Element; t: string; d: string }) => <div className="fc-judul"><span>{ic}</span><div><h3>{t}</h3><p>{d}</p></div></div>

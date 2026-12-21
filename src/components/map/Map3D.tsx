@@ -28,15 +28,19 @@ export default function Map3D({ rows, color, sel, onSel, showShips: ships0, reg,
   useEffect(() => { fly(reg) }, [reg]) // eslint-disable-line
   useEffect(() => { dirty.current = true }, [rows, sel, hover])
   useEffect(() => {
-    const c = cv.current!, box = wrap.current!, ctx = c.getContext?.('2d'); if (!ctx || typeof ResizeObserver === 'undefined') return; let raf = 0, W = 0, H = 0, last = performance.now(), snapped = false
+    const c = cv.current!, box = wrap.current!, ctx = c.getContext?.('2d'); if (!ctx || typeof ResizeObserver === 'undefined') return; let raf = 0, W = 0, H = 0, last = performance.now(), snapped = false, lastDraw = 0
     const size = () => { const d = Math.min(2, window.devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight; c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); dirty.current = true; if (!snapped && W > 50) { snapped = true; cam.current = { ...HOME() }; tgt.current = { ...HOME() } } }
     const ro = new ResizeObserver(size); ro.observe(box); size()
     const proj = (cm: Cam, S: number, lon: number, lat: number, z = 0) => { const dx = lon - cm.lon, dy = lat - cm.lat, cy = Math.cos(cm.yaw), sy = Math.sin(cm.yaw), xr = dx * cy - dy * sy, yr = dx * sy + dy * cy; return [W / 2 + xr * S, H * 0.5 - yr * S * Math.sin(cm.pitch) - z * S * Math.cos(cm.pitch), yr] as const }
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame); const dt = Math.min(50, now - last); last = now; const p = P.current, cm = cam.current, tg = tgt.current
       if (p.auto) { cm.yaw += dt * 0.00035; tg.yaw = cm.yaw; dirty.current = true }
-      for (const k of ['lon', 'lat', 'zoom', 'yaw', 'pitch'] as const) { const d = tg[k] - cm[k]; if (Math.abs(d) > 1e-4) { cm[k] += d * 0.14; dirty.current = true } }
-      if (!p.anim && !dirty.current) return; dirty.current = false
+      let gerak = false
+      for (const k of ['lon', 'lat', 'zoom', 'yaw', 'pitch'] as const) { const d = tg[k] - cm[k]; if (Math.abs(d) > 1e-4) { cm[k] += d * 0.14; dirty.current = true; gerak = true } }
+      if (!p.anim && !dirty.current) return
+      // hemat CPU/GPU: animasi latar (denyut, putar otomatis) cukup ±12 fps; 60 fps hanya saat pengguna menggeser/zoom
+      if (!gerak && now - lastDraw < 80) return
+      lastDraw = now; dirty.current = false
       const S = (W / 54) * cm.zoom, T = now, cp = Math.cos(cm.pitch)
       ctx.clearRect(0, 0, W, H)
       // grid koordinat + sapuan pemindai

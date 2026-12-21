@@ -10,10 +10,10 @@ type Pesan = { dari: 'aku' | 'sigap'; teks: string; j?: Jawaban }
 const KUNCI = 'sigap-tanya'
 /** Asisten tanya-jawab SIGAP: tombol melayang di semua halaman. */
 export default function TanyaSigap() {
-  const { months, monthly, bulanAktif } = useStore(); const fc = useForecast(bulanAktif); const nav = useNavigate()
-  const [buka, setBuka] = useState(false); const [q, setQ] = useState(''); const [log, setLog] = useState<Pesan[]>(() => { try { return JSON.parse(sessionStorage.getItem(KUNCI) ?? '[]') } catch { return [] } })
+  const { months, monthly, bulanAktif } = useStore(); const nav = useNavigate()
+  const [buka, setBuka] = useState(false); const fc = useForecast(bulanAktif, buka); const [q, setQ] = useState(''); const [log, setLog] = useState<Pesan[]>(() => { try { return JSON.parse(sessionStorage.getItem(KUNCI) ?? '[]') } catch { return [] } })
   const bawah = useRef<HTMLDivElement>(null); const inp = useRef<HTMLInputElement>(null)
-  const semua = useMemo(() => Object.values(months ?? {}).flatMap((m: any) => m?.ships ?? []) as Ship[], [months])
+  const semua = useMemo(() => !buka ? [] : Object.values(months ?? {}).flatMap((m: any) => m?.ships ?? []) as Ship[], [months, buka])
   useEffect(() => { try { sessionStorage.setItem(KUNCI, JSON.stringify(log.slice(-30))) } catch { /* abaikan */ } bawah.current?.scrollIntoView?.({ block: 'end' }) }, [log, buka])
   useEffect(() => { if (buka) setTimeout(() => inp.current?.focus(), 50) }, [buka])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') { e.preventDefault(); setBuka(b => !b) } if (e.key === 'Escape') setBuka(false) }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f) }, [])

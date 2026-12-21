@@ -18,3 +18,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD && (location.protocol =
     window.addEventListener('pln-refresh', cek); setInterval(cek, 10 * 60e3); cek()
   }).catch(() => { /* tanpa offline cache: aplikasi tetap jalan */ })
 })
+
+// Hemat daya: hentikan animasi dekoratif saat jendela dashboard tidak aktif (mis. pengguna sedang di Zoom/Teams)
+const diam = () => document.documentElement.classList.toggle('diam', document.hidden || !document.hasFocus())
+window.addEventListener('blur', diam); window.addEventListener('focus', diam); document.addEventListener('visibilitychange', diam)
