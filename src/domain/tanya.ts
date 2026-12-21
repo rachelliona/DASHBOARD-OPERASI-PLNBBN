@@ -39,6 +39,34 @@ export function jawab(q0: string, k: Konteks): Jawaban {
   const predS = (fc?.pred ?? []).filter(p => saring(p.s))
   if (!q) return { teks: 'Silakan ketik pertanyaan tentang pasokan, kapal, PLTU, atau mitra.', saran: CONTOH.slice(0, 4) }
 
+  // ── subjek perbandingan: "mitra mana", "PLTU mana", "wilayah mana" → jawab per kelompok, bukan per kapal
+  const tanyaMitra = ada(q, 'mitra', 'vendor', 'supplier', 'pemasok', 'transporter', 'shipper') && !e.mitra && !e.kapal
+  const tanyaTelat = ada(q, 'telat', 'terlambat', 'lambat', 'molor', 'delay', 'buruk', 'jelek', 'terburuk')
+  if (tanyaMitra || e.mitra && !ada(q, 'telat', 'terlambat', 'risiko', 'berisiko', 'kenapa', 'mengapa', 'kapal mana', 'antre', 'antri')) {
+    const kin = new Map<string, { n: number; ok: number; mt: number; tel: number }>()
+    for (const s of k.semua) { if (batal(s) || !s.mitraReal || s.eta == null || s.ms[6] == null) continue; const x = kin.get(s.mitraReal) ?? { n: 0, ok: 0, mt: 0, tel: 0 }; const d = (s.ms[6] - s.eta) / 864e5; x.n++; if (d <= 1) x.ok++; else x.tel += d; x.mt += s.ds ?? s.bl ?? 0; kin.set(s.mitraReal, x) }
+    const kiniM = new Map<string, number>(); for (const p of fc?.pred ?? []) if (p.risiko !== 'rendah' && p.s.mitraReal) kiniM.set(p.s.mitraReal, (kiniM.get(p.s.mitraReal) ?? 0) + 1)
+    const rows = [...kin].filter(([, x]) => x.n >= 5).map(([m, x]) => ({ m, r: x.ok / x.n, n: x.n, mt: x.mt, rata: x.n - x.ok ? x.tel / (x.n - x.ok) : 0, kini: kiniM.get(m) ?? 0 }))
+    if (e.mitra) { const x = rows.find(r => r.m === e.mitra)
+      return { teks: x ? `Mitra ${e.mitra}: ${pc(x.r)} kapal tiba tepat waktu sepanjang 2026 (${x.n} kapal, ${n0(x.mt)} MT)${x.r < 1 ? `; kalau telat rata-rata ${f1(x.rata)} hari` : ''}. Bulan ini ${x.kini} kapalnya berisiko telat.` : `Data ketepatan waktu mitra ${e.mitra} belum cukup.`, link: { label: 'Kinerja mitra', to: '/kinerja-mitra' } } }
+    const buruk = tanyaTelat || ada(q, 'sering', 'paling banyak masalah')
+    rows.sort((a, z) => buruk ? a.r - z.r || z.n - a.n : z.r - a.r || z.n - a.n)
+    if (!rows.length) return { teks: 'Data ketepatan waktu mitra belum cukup (minimal 5 kapal per mitra).' }
+    const r0 = rows[0]
+    return { teks: buruk ? `Mitra yang paling sering telat sepanjang 2026 adalah ${r0.m}: hanya ${pc(r0.r)} kapalnya tiba tepat waktu (${r0.n} kapal), dan kalau telat rata-rata ${f1(r0.rata)} hari. Urutan lengkapnya (minimal 5 kapal):` : `Mitra paling tepat waktu sepanjang 2026 adalah ${r0.m} (${pc(r0.r)} dari ${r0.n} kapal tiba tepat waktu). Urutan lengkapnya (minimal 5 kapal):`,
+      tabel: { head: ['Mitra', 'Tepat waktu', 'Rata-rata telat', 'Kapal 2026', 'Berisiko bulan ini'], rows: rows.slice(0, 8).map(x => [x.m, pc(x.r), x.r < 1 ? f1(x.rata) + ' hari' : '—', x.n, x.kini]) },
+      poin: buruk ? ['Tepat waktu = tiba di PLTU paling lambat 1 hari setelah ETA Rakor.', 'Untuk penyebabnya, tanya: "kenapa kapal ' + r0.m + ' telat?"'] : undefined,
+      link: { label: 'Kinerja mitra', to: '/kinerja-mitra' } }
+  }
+  if (tanyaTelat && ada(q, 'pltu mana', 'pltu apa', 'pltu yang', 'wilayah mana', 'wilayah apa', 'wilayah yang', 'daerah mana')) {
+    const perW = ada(q, 'wilayah', 'daerah'); const g = new Map<string, { n: number; t: number; mt: number; tel: number }>()
+    for (const p of predS) { const key = perW ? regionOf(p.s.plant) ?? 'Lainnya' : p.s.plant; const x = g.get(key) ?? { n: 0, t: 0, mt: 0, tel: 0 }; x.n++; if (p.risiko !== 'rendah') { x.t++; x.mt += p.s.bl ?? p.s.jumlah ?? 0; x.tel += Math.max(0, p.telat50 ?? 0) } g.set(key, x) }
+    const rows = [...g].filter(([, x]) => x.t).sort((a, z) => z[1].t - a[1].t || z[1].mt - a[1].mt)
+    if (!rows.length) return { teks: `Tidak ada ${perW ? 'wilayah' : 'PLTU'} dengan kapal berisiko telat bulan ini.` }
+    return { teks: `${perW ? 'Wilayah' : 'PLTU'} dengan kapal berisiko telat terbanyak bulan ini: ${rows[0][0]} (${rows[0][1].t} dari ${rows[0][1].n} kapal, ${n0(rows[0][1].mt)} MT).`,
+      tabel: { head: [perW ? 'Wilayah' : 'PLTU', 'Kapal berisiko', 'Dari total', 'Volume berisiko', 'Rata-rata telat'], rows: rows.slice(0, 8).map(([nm, x]) => [nm, x.t, x.n, n0(x.mt) + ' MT', f1(x.tel / x.t) + ' hari']) },
+      link: { label: 'Perencanaan shipment', to: '/analis-operasi?tab=rencana' } }
+  }
   // ── kapan kapal X tiba
   if (e.kapal && ada(q, 'kapan', 'tiba', 'sampai', 'eta', 'posisi', 'dimana', 'di mana', 'status')) {
     const p = fc?.pred.find(x => x.s.id === e.kapal!.id); const s = e.kapal
@@ -71,18 +99,6 @@ export function jawab(q0: string, k: Konteks): Jawaban {
     return { teks: sekarang.length ? `Saat ini ${sekarang.length} kapal sudah tiba tapi belum sandar bongkar di ${g.size} PLTU.` : 'Saat ini tidak ada kapal yang menunggu sandar bongkar.',
       poin: [...[...g].sort((a, z) => z[1].length - a[1].length).slice(0, 5).map(([p, l]) => `${p}: ${l.length} kapal menunggu (terlama ${Math.round(Math.max(...l.map(s => (Date.now() - (s.ms[6] as number)) / 864e5)))} hari)`), ...padat.slice(0, 3).map(x => `Perkiraan 7 hari ke depan: ${x.lokasi} kedatangan ${x.datang} kapal (${x.jenis}), biasanya maks. ±${Math.max(1, Math.round(x.kapasitas))}/minggu`)] }
   }
-  // ── mitra
-  if (ada(q, 'mitra', 'vendor', 'supplier', 'pemasok', 'transporter') || e.mitra) {
-    const kin = new Map<string, { n: number; ok: number; mt: number }>()
-    for (const s of k.semua) { if (batal(s) || !s.mitraReal || s.eta == null || s.ms[6] == null) continue; const x = kin.get(s.mitraReal) ?? { n: 0, ok: 0, mt: 0 }; x.n++; if ((s.ms[6] - s.eta) / 864e5 <= 1) x.ok++; x.mt += s.ds ?? s.bl ?? 0; kin.set(s.mitraReal, x) }
-    const rows = [...kin].filter(([, x]) => x.n >= 5).map(([m, x]) => ({ m, r: x.ok / x.n, n: x.n, mt: x.mt }))
-    if (e.mitra) { const x = rows.find(r => r.m === e.mitra); const kini = predS.filter(p => p.risiko !== 'rendah').length
-      return { teks: x ? `Mitra ${e.mitra}: ${pc(x.r)} kapal tiba tepat waktu sepanjang 2026 (${x.n} kapal, ${n0(x.mt)} MT). Bulan ini ${kini} kapalnya berisiko telat.` : `Data ketepatan waktu mitra ${e.mitra} belum cukup.`, link: { label: 'Kinerja mitra', to: '/kinerja-mitra' } } }
-    const buruk = ada(q, 'terburuk', 'paling sering telat', 'paling telat', 'jelek', 'buruk', 'sering telat', 'lambat')
-    rows.sort((a, z) => buruk ? a.r - z.r : z.r - a.r)
-    return { teks: `${buruk ? 'Mitra dengan ketepatan waktu terendah' : 'Mitra dengan ketepatan waktu terbaik'} sepanjang 2026 (minimal 5 kapal):`, tabel: { head: ['Mitra', 'Tepat waktu', 'Kapal', 'Volume'], rows: rows.slice(0, 8).map(r => [r.m, pc(r.r), r.n, n0(r.mt) + ' MT']) }, link: { label: 'Kinerja mitra', to: '/kinerja-mitra' } }
-  }
-  // ── carry over
   if (ada(q, 'carry', 'bulan depan', 'lewat bulan', 'januari', 'co ')) {
     const l = (fc?.rencana.kapalLewatBulan ?? []).filter(p => saring(p.s))
     return { teks: `${l.length} kapal (${n0(l.reduce((a, p) => a + (p.s.bl ?? p.s.jumlah ?? 0), 0))} MT) untuk ${label} diperkirakan baru tuntas bongkar setelah akhir bulan, sehingga menjadi carry over.`,

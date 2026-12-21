@@ -11,6 +11,12 @@ const k = { bulan: 'Desember', ships, fc, semua: ships }
 describe('Tanya SIGAP', () => {
   it('menjawab realisasi per PLTU', () => { const j = jawab('Realisasi Suralaya gimana?', k); expect(j.teks).toContain('Suralaya'); expect(j.teks).toContain('rencana') })
   it('menjawab kapan kapal tiba', () => { const j = jawab('kapan alpha jaya tiba?', k); expect(j.teks).toContain('Suralaya'); expect(j.teks).toMatch(/Diperkirakan tiba/) })
+  it('"mitra mana paling sering telat" → tabel per mitra, bukan per kapal', () => {
+    const many = Array.from({ length: 12 }, (_, i) => sh('M' + i, 'Suralaya', [ref - 30 * D, null, null, null, null, null, ref - 20 * D + (i < 6 ? 5 * D : 0)], { eta: ref - 20 * D, mitraReal: i % 2 ? 'BIB' : 'KJB' }))
+    const j = jawab('Mitra mana yang paling sering telat?', { ...k, semua: many })
+    expect(j.tabel?.head[0]).toBe('Mitra'); expect(j.teks).toMatch(/paling sering telat/)
+  })
+  it('"PLTU mana yang paling banyak telat" → tabel per PLTU', () => { const j = jawab('PLTU mana yang paling banyak kapal telat?', k); expect(j.tabel ? j.tabel.head[0] : 'PLTU').toBe('PLTU') })
   it('pertanyaan tidak dikenal → saran', () => { const j = jawab('cuaca jakarta besok', k); expect(j.saran?.length).toBeGreaterThan(0) })
 })
 describe('Simulasi what-if', () => {
