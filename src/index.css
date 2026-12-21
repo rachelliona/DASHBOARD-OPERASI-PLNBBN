@@ -1173,3 +1173,4 @@ html[data-theme=light] .la-ta{color:#15803d}
 .sigap-cap img{width:28px;height:28px;border-radius:8px;flex:none}
 .sigap-cap span{display:flex;flex-direction:column;line-height:1.15}.sigap-cap b{font-size:14px;letter-spacing:.14em;color:#f2c76b}.sigap-cap small{font-size:9.5px;color:#98a2b3}
 html[data-theme=light] .sigap-cap b{color:#a16207}
+.wm-l{display:none}html[data-theme=light] .wm-l{display:block}html[data-theme=light] .wm-d{display:none}

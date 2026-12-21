@@ -92,5 +92,5 @@ export function Splash() {
   useEffect(() => { if (!show) return; const t = setTimeout(() => setShow(false), 1100); return () => clearTimeout(t) }, [show])
   if (!show) return null
   const B = import.meta.env.BASE_URL
-  return <div className="splash" aria-hidden><img src={B + 'sigap.svg'} alt="" /><b>SIGAP</b><small>PLN Batubara Niaga</small><i className="splash-bar" /></div>
+  return <div className="splash" aria-hidden><img src={B + 'sigap-192.png'} alt="" /><b>SIGAP</b><small>PLN Batubara Niaga</small><i className="splash-bar" /></div>
 }
