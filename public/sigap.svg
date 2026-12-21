@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>SIGAP</title>
+<rect width="512" height="512" rx="112" fill="#0b2545"/>
+<rect x="84" y="404" width="344" height="18" rx="9" fill="#e6b457" opacity=".35"/>
+<polyline points="96,352 196,260 268,316 404,148" fill="none" stroke="#e6b457" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="404" cy="148" r="38" fill="#e23b3b"/><circle cx="404" cy="148" r="14" fill="#ffd9d9"/>
+</svg>

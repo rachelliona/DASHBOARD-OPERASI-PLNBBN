@@ -23,7 +23,7 @@ export function WelcomePopup({ user }: { user: any }) {
         <div style={{ fontSize: 12, opacity: .65 }}>{tgl}</div>
         <h2 style={{ fontSize: 18, fontWeight: 700, margin: '4px 0 6px' }}>{sapa}, {user.nama || user.id}</h2>
         <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: 0, opacity: .9 }}>
-          Dashboard Operasi PLN Batubara Niaga.{st.bulanAktif ? <> Data aktif: <b>{st.bulanAktif}</b>{n ? <> ({n} shipment)</> : null}.</> : null} Data diambil langsung dari Google Sheet dan diperbarui otomatis.
+          SIGAP — Sistem Informasi dan Analisis Gabungan Pasokan Batubara PLN Batubara Niaga.{st.bulanAktif ? <> Data aktif: <b>{st.bulanAktif}</b>{n ? <> ({n} shipment)</> : null}.</> : null} Data diambil langsung dari Google Sheet dan diperbarui otomatis.
         </p>
         <div style={{ fontSize: 12, opacity: .65, margin: '14px 0 6px' }}>MENU CEPAT</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>

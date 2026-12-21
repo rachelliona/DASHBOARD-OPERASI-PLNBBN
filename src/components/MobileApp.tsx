@@ -12,7 +12,7 @@ const flat = (n: NavItem, acc: { label: string; to: string }[] = []) => { if (n.
 export function usePageTitle(nav: NavItem[]) {
   const { pathname } = useLocation()
   return useMemo(() => { const all = nav.flatMap(n => flat(n)); const hit = all.filter(x => x.to === pathname || (x.to !== '/' && pathname.startsWith(x.to + '/'))).sort((a, b) => b.to.length - a.to.length)[0]
-    return hit?.label ?? (pathname.startsWith('/pltu/') ? decodeURIComponent(pathname.slice(6)) : 'Dashboard Operasi') }, [pathname, nav])
+    return hit?.label ?? (pathname.startsWith('/pltu/') ? decodeURIComponent(pathname.slice(6)) : 'SIGAP') }, [pathname, nav])
 }
 
 /* ---------- Pasang aplikasi (Android/Chrome: prompt asli; iPhone: panduan Tambah ke Layar Utama) ---------- */
@@ -92,5 +92,5 @@ export function Splash() {
   useEffect(() => { if (!show) return; const t = setTimeout(() => setShow(false), 1100); return () => clearTimeout(t) }, [show])
   if (!show) return null
   const B = import.meta.env.BASE_URL
-  return <div className="splash" aria-hidden><img src={B + 'logo-mark-dark.png'} alt="" /><b>Dashboard Operasi</b><small>PLN Batubara Niaga</small><i className="splash-bar" /></div>
+  return <div className="splash" aria-hidden><img src={B + 'sigap.svg'} alt="" /><b>SIGAP</b><small>PLN Batubara Niaga</small><i className="splash-bar" /></div>
 }

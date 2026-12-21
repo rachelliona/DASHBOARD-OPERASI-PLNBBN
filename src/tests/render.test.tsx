@@ -7,7 +7,7 @@ import { StoreProvider } from '../store'
 import { AuthProvider } from '../auth'
 sessionStorage.setItem('pln-user', JSON.stringify({ id: 't', nama: 'Tes' }))
 for (const p of ['/', '/laporan/harian', '/dashboard', '/linimasa', '/eta', '/peta', '/shipment', '/pltu', '/sheet/Januari', '/realisasi', '/realisasi/Oktober', '/realisasi/Foo', '/sheet/Realisasi%20PLTU', '/sumber-data', '/pengaturan'])
-  it('render ' + p, () => { const h = renderToString(<MemoryRouter initialEntries={[p]}><AuthProvider><StoreProvider><App /></StoreProvider></AuthProvider></MemoryRouter>); expect(h).toContain('Dashboard Operasi PLN Batubara Niaga') })
+  it('render ' + p, () => { const h = renderToString(<MemoryRouter initialEntries={[p]}><AuthProvider><StoreProvider><App /></StoreProvider></AuthProvider></MemoryRouter>); expect(h).toContain('SIGAP') })
 
 it('tanpa sesi: halaman masuk; /buat-hash terbuka', () => {
   sessionStorage.clear()
