@@ -21,15 +21,15 @@ export type Prognosa = { pltu: string; wilayah: string; rencana: number; real: n
 export type HasilAnalis = { bulan: string; berjalan: boolean; ringkasan: string[]; temuan: Temuan[]; prognosa: Prognosa[]; total: { rencana: number; real: number; proyeksi: number }; dasar: string }
 
 const H = 864e5
-const med = (a: number[]) => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
+export const med = (a: number[]) => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
 const f1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString('id-ID', { maximumFractionDigits: 1 })
 const mt = (n: number) => Math.round(n).toLocaleString('id-ID') + ' MT'
 const pct = (n: number) => Math.round(n * 100) + '%'
 const volOf = (s: Ship) => s.ds ?? s.bl ?? s.jumlah ?? s.vol ?? 0
 const kapalOf = (s: Ship) => (s.tbbg.split(';')[0].trim() || (s.si ? 'SI ' + s.si : s.id)).slice(0, 48)
-const bersih = (v: string) => v.replace(/['"`]+/g, '').replace(/\s+/g, ' ').trim()
+export const bersih = (v: string) => v.replace(/['"`]+/g, '').replace(/\s+/g, ' ').trim()
 /** Tahap 0–4 di pelabuhan muat, 5 pelayaran (rute), 6–8 di PLTU. */
-const KUNCI = (i: number, s: Ship) => i <= 4 ? bersih(s.jetty) || null : i === 5 ? (bersih(s.jetty) ? `${bersih(s.jetty)} → ${s.plant}` : null) : s.plant || null
+export const KUNCI = (i: number, s: Ship) => i <= 4 ? bersih(s.jetty) || null : i === 5 ? (bersih(s.jetty) ? `${bersih(s.jetty)} → ${s.plant}` : null) : s.plant || null
 const TEMPAT = (i: number) => i <= 4 ? 'pelabuhan muat' : i === 5 ? 'rute' : 'PLTU'
 /** Batas bawah selisih (hari) agar dianggap masalah nyata, per tahap. */
 const MIN_EXTRA = [1, 0.75, 0.3, 0.5, 0.3, 1, 0.75, 0.3, 0.5]
