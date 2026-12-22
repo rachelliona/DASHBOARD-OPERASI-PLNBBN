@@ -90,7 +90,7 @@ export default function App() {
   useEffect(() => { setDrawer(false); window.scrollTo(0, 0) }, [pathname])
   /* tinggi topbar + menu atas → posisi judul halaman yang menempel */
   useEffect(() => { const set = () => { const t = document.querySelector('.topbar') as HTMLElement | null, m = document.querySelector('.megabar') as HTMLElement | null; const h = (t?.offsetHeight ?? 0) + (m && m.offsetParent ? m.offsetHeight : 0); document.documentElement.style.setProperty('--stick-top', h + 'px'); document.documentElement.style.setProperty('--topbar-h', (t?.offsetHeight ?? 61) + 'px') }; set(); const ro = new ResizeObserver(set); document.querySelectorAll('.topbar,.megabar').forEach(e => ro.observe(e)); window.addEventListener('resize', set); return () => { ro.disconnect(); window.removeEventListener('resize', set) } }, [user])
-  useEffect(() => { const f = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 52); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f) }, [])
+  useEffect(() => { /* histeresis: judul mengecil ±60px saat discroll; ambang naik/turun dibuat berjauhan agar tidak bolak-balik (layar bergetar) */ const f = () => { const h = document.documentElement, on = h.classList.contains('scrolled'), y = window.scrollY; if (!on && y > 120) h.classList.add('scrolled'); else if (on && y < 8) h.classList.remove('scrolled') }; f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f) }, [])
   if (pathname === '/buat-hash') return <BuatHash />
   if (!user) return <Login />
   const last = [...Object.values(kinds), ...Object.values(raw)].map(d => d.at).filter(a => a !== '—').slice(-1)[0]
