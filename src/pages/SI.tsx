@@ -7,7 +7,7 @@ import { useAuth } from '../auth'
 import { bisaBuatSI, bisaKoreksiBesar, isAdmin } from '../config/nav'
 import { useSI, siActions, getCad, setCad } from '../si/store'
 import { ALASAN, Alasan, SI, kosong } from '../si/types'
-import { STATUS_LABEL, Status, bandingkan, cekKoreksi, fmtNomor, iso, nomorBerikut, periksa, rantai, rentangId, statusOf, supersededIds, tglId, FIELDS, pelabuhanBongkar, isCad } from '../si/logic'
+import { STATUS_LABEL, Status, bandingkan, cekKoreksi, fmtNomor, iso, nomorBerikut, periksa, rantai, rentangId, statusOf, supersededIds, tglId, FIELDS, pelabuhanBongkar, isCad, kontrakTerbaru } from '../si/logic'
 import { dariDatabas, dariSheet, gabung } from '../si/legacy'
 import { unduhPdf } from '../si/pdf'
 import { getParaf, setParaf, unduhDocx } from '../si/docx'
@@ -131,7 +131,7 @@ export function Form({ v, set, kunci }: { v: SI; set: (s: SI) => void; kunci?: b
   const fmtJ = (n: string) => { const m = ref?.jetty.find(x => x[0].toLowerCase() === n.toLowerCase()); return rapiKoma(m ? (m[1] ? `${m[0]}, ${m[1]}` : m[0]) : n) }
   const jtDari = (tb: string, mi?: string) => { const lc = (x: string) => (x || '').trim().toLowerCase(); const k = Object.keys(ref?.tambangJetty ?? {}).find(x => lc(x) === lc(tb)); const n = ref?.pairJetty?.[lc(mi || '') + '|' + lc(tb)]?.[0] ?? (k ? ref!.tambangJetty![k][0] : '') ?? ''; const h = n || ref?.mitraJetty?.[lc(mi || tb)]?.[0] || semua.filter(r => r.muat && (lc(r.tambang) === lc(tb) || lc(r.mitra) === lc(mi || tb))).sort((x, y) => (y.tanggal || '').localeCompare(x.tanggal || ''))[0]?.muat || ''; return h ? fmtJ(h) : null }
   const tb = (n: string) => { const j = jtDari(n, v.mitra); p({ tambang: n, ...(j ? { muat: j } : {}) }) }
-  const mt = (n: string) => { const m = ref?.mitra.find(x => x[0].toLowerCase() === n.toLowerCase()); const j = jtDari(v.tambang || n, n); p({ mitra: n, ...(m ? { kontrak: m[1] } : {}), ...(!v.tambang ? { tambang: n } : {}), ...(j ? { muat: j } : {}) }) }
+  const mt = (n: string) => { const kb = kontrakTerbaru(ref?.mitra, n); const m = kb ? [n, kb] : null; const j = jtDari(v.tambang || n, n); p({ mitra: n, ...(m ? { kontrak: m[1] } : {}), ...(!v.tambang ? { tambang: n } : {}), ...(j ? { muat: j } : {}) }) }
   const jetOpsi = useMemo(() => { const k = Object.keys(ref?.tambangJetty ?? {}).find(x => x.toLowerCase() === (v.tambang || '').trim().toLowerCase()); const pri = k ? ref!.tambangJetty![k] : []; return [...pri, ...(ref?.jetty.map(x => x[0]).filter(x => !pri.includes(x)) ?? [])] }, [ref, v.tambang])
   const tr = (n: string) => { const m = ref?.transport.find(x => x[0].toLowerCase() === n.toLowerCase()); p({ transporter: n, ...(m ? { kontrakTransport: m[1] } : {}) }) }
   const pl = (n: string) => { const m = ref?.pltu.find(x => x[0].toLowerCase() === n.toLowerCase()); p({ pltu: n, bongkar: pelabuhanBongkar(n, m?.[2] ?? '', m?.[1] ?? ''), ...(m ? { consignee: m[1].replace(/ \/ /g, '\n'), notify: m[2] } : {}) }) }
@@ -153,7 +153,7 @@ export function Form({ v, set, kunci }: { v: SI; set: (s: SI) => void; kunci?: b
     <Fld l="Laycan mulai"><input type="date" {...t('laycanMulai')} /></Fld><Fld l="Laycan selesai"><input type="date" {...t('laycanSelesai')} /></Fld><div />
     <Fld l="ETA mulai"><input type="date" {...t('etaMulai')} /></Fld><Fld l="ETA selesai"><input type="date" {...t('etaSelesai')} /></Fld><div />
     <Fld l="Consignee (penerima barang)" w="sm:col-span-1"><textarea rows={3} className="w-full" {...t('consignee')} /><span className="block text-[10.5px] text-slate-500 mt-0.5">Nama PLTU / unit penerima batubara di dokumen pengapalan. Terisi otomatis dari PLTU tujuan.</span></Fld><Fld l="Notify address (alamat pemberitahuan)" w="sm:col-span-2"><textarea rows={3} className="w-full" {...t('notify')} /><span className="block text-[10.5px] text-slate-500 mt-0.5">Pihak &amp; alamat lengkap yang diberi tahu saat kapal tiba (biasanya operator PLTU / unit pelaksana). Terisi otomatis dari PLTU tujuan.</span></Fld>
-    <datalist id="dl-tambang">{tambangList.map(x => <option key={x} value={x} />)}</datalist><datalist id="dl-mitra">{ref?.mitra.map(x => <option key={x[0]} value={x[0]} />)}</datalist><datalist id="dl-tr">{ref?.transport.map(x => <option key={x[0]} value={x[0].trim()} />)}</datalist><datalist id="dl-moda">{ref?.moda.map(x => <option key={x} value={x} />)}</datalist><datalist id="dl-jetty">{jetOpsi.map(x => <option key={x} value={x} />)}</datalist><datalist id="dl-pltu">{ref?.pltu.map(x => <option key={x[0]} value={x[0]} />)}</datalist>
+    <datalist id="dl-tambang">{tambangList.map(x => <option key={x} value={x} />)}</datalist><datalist id="dl-mitra">{[...new Set(ref?.mitra.map(x => x[0]))].map(x => <option key={x} value={x} />)}</datalist><datalist id="dl-tr">{ref?.transport.map(x => <option key={x[0]} value={x[0].trim()} />)}</datalist><datalist id="dl-moda">{ref?.moda.map(x => <option key={x} value={x} />)}</datalist><datalist id="dl-jetty">{jetOpsi.map(x => <option key={x} value={x} />)}</datalist><datalist id="dl-pltu">{ref?.pltu.map(x => <option key={x[0]} value={x[0]} />)}</datalist>
     {kunci && null}
   </div>
 }

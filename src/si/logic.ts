@@ -121,3 +121,11 @@ export function shipperTeks(s: { mitra: string; tambang: string }) {
   const depan = t && m && SHIPPER_QQ_TAMBANG.includes(m.toLowerCase()) && t.toLowerCase() !== m.toLowerCase() ? [t] : []
   return [...depan, m, 'PT PLN Batubara Niaga'].filter(Boolean).join(' QQ ')
 }
+
+/** Nilai urut nomor kontrak: tahun terbaru dulu, lalu nomor terbesar (025A > 025 > 011). */
+export function urutKontrak(k: string): number { const m = /^(\d+)([A-Z]?)\..*\/(\d{4})\s*$/i.exec((k || '').trim()); if (!m) return -1; return +m[3] * 1e5 + +m[1] * 30 + (m[2] ? m[2].toUpperCase().charCodeAt(0) - 64 : 0) }
+/** Kontrak terbaru untuk satu mitra (bila database punya beberapa kontrak lama). */
+export function kontrakTerbaru(mitra: string[][] | undefined, nama: string): string | undefined {
+  const lc = (x: string) => (x || '').trim().replace(/[.,]+$/, '').toLowerCase()
+  return (mitra ?? []).filter(x => lc(x[0]) === lc(nama) && x[1]).sort((a, z) => urutKontrak(z[1]) - urutKontrak(a[1]))[0]?.[1]
+}

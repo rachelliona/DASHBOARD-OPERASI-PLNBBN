@@ -1,6 +1,6 @@
 /** Ekstrak isian SI dari teks dokumen (Bill of Lading, pesan WA, surat, hasil OCR foto). Aturan + pencocokan ke data referensi SI. */
 import type { SI } from './types'
-import { pelabuhanBongkar } from './logic'
+import { kontrakTerbaru, pelabuhanBongkar } from './logic'
 import { mirip } from '../domain/ais'
 const rapiKoma = (x: string) => x.replace(/\s*,(\s*,)+/g, ',').replace(/\s+,/g, ',').replace(/,(?=\S)/g, ', ').replace(/[,\s]+$/, '').trim()
 
@@ -68,7 +68,7 @@ export function ekstrakSI(teks: string, ref: Ref | null, now = new Date()): { is
   const labShip = setelahLabel(baris, /\b(shipper|pengirim|seller|penjual|exporter)\b/i)
   const daftarMitra = [...new Set([...(ref?.mitra.map(x => x[0]) ?? []), ...Object.keys(ref?.tambangJetty ?? {})])]
   const mm = terbaik(labShip, daftarMitra) ?? (() => { for (const d of daftarMitra) if (rapat(d).length >= 6 && rapat(satu).includes(rapat(d))) return { v: d, s: 0.8 }; return null })()
-  if (mm) { const kon = ref?.mitra.find(x => x[0] === mm.v)?.[1]; tambah('mitra', 'Shipper / mitra batubara', mm.v, labShip || 'disebut di dokumen', mm.s); isi.tambang = mm.v; if (kon) isi.kontrak = kon }
+  if (mm) { const kon = kontrakTerbaru(ref?.mitra, mm.v); tambah('mitra', 'Shipper / mitra batubara', mm.v, labShip || 'disebut di dokumen', mm.s); isi.tambang = mm.v; if (kon) isi.kontrak = kon }
   else if (labShip) tambah('mitra', 'Shipper / mitra batubara', labShip.slice(0, 60), 'label shipper (tidak cocok daftar)', 0.5)
   // Pelabuhan muat (jetty)
   const labPol = setelahLabel(baris, /\b(port of loading|loading port|pelabuhan muat|port of shipment|pol|tempat muat|muat di|loading at)\b/i)
